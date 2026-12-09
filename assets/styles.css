@@ -259,3 +259,19 @@ h1, h2 { letter-spacing: -.3px; }
 .x { color: var(--purple); }
 .banner { height: 120px; border-radius: 12px; background: linear-gradient(135deg, #f5f5f5, #ece7ff); display: grid; place-items: center; margin-bottom: 12px; }
 .banner span { font-size: 3.4rem; }
+.done-banner { display: flex; gap: 12px; align-items: center; background: #0f0f0f; color: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.done-banner .tick { width: 40px; height: 40px; border-radius: 50%; background: #07794c; display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; flex: none; }
+.done-banner b { display: block; font-size: 1.05rem; }
+.done-banner span { font-size: .84rem; opacity: .8; }
+.crow { padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+.crow:last-child { border-bottom: 0; }
+.crow label { display: flex; align-items: center; gap: 10px; font-weight: 500; cursor: pointer; }
+.crow input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--purple); flex: none; }
+.crow.off label span:first-of-type { color: var(--rose); text-decoration: line-through; }
+.mini-row { display: flex; gap: 10px; align-items: center; margin: 6px 0 0 30px; }
+.mini { border: 1px solid #dcdcdc; background: #fff; border-radius: 6px; font-size: .74rem; padding: 3px 8px; }
+.mini[aria-pressed=true] { background: var(--purple-l); border-color: var(--purple); color: var(--purple-d); }
+.small-ph .slot { min-height: 70px; }
+.small-ph .slot img { height: 80px; }
+.demo-row { flex-wrap: nowrap; overflow-x: auto; margin: -4px 0 12px; padding-bottom: 2px; scrollbar-width: none; }
+.demo-row .chip { white-space: nowrap; flex: none; }

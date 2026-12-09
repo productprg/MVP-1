@@ -62,7 +62,7 @@ function bindConsent(v) { $$("[data-consent]", v).forEach((b) => (b.onclick = ()
 
 // ================= HOME =================
 const pending = () => S.bookings.filter((b) => b.status === "done" && !b.visit?.submitted);
-const pendingCard = (b) => `<div class="card cta"><div class="bk"><span class="ic c-${b.category}">${ICON[b.category]}</span><div class="info"><b>What did your ${CATEGORIES[b.category].label.toLowerCase()} cleaning cover?</b><span class="small">${fmt(b.date)} · about one minute</span></div></div><button class="btn violet block" style="margin-top:10px" data-fb="${b.id}">Tell us what was covered</button></div>`;
+const pendingCard = (b) => `<div class="card cta"><div class="bk"><span class="ic c-${b.category}">${ICON[b.category]}</span><div class="info"><b>✓ ${NAME[b.category]} completed</b><span class="small">${fmt(b.date)} · tell us what was covered</span></div></div><button class="btn violet block" style="margin-top:10px" data-fb="${b.id}">Tell us what was covered</button></div>`;
 function bindPending(v) { $$("[data-fb]", v).forEach((b) => (b.onclick = () => startFeedback(b.dataset.fb))); }
 
 function tabHome(v) {
@@ -137,8 +137,8 @@ function screenService(v, s) {
   const chosenAdd = B.addons.filter((a) => s.addons[a.label]);
   v.innerHTML = `<div class="banner"><span>${ICON[c]}</span></div><h1 style="font-size:1.35rem">${NAME[c]}</h1><p class="small" style="margin-bottom:14px">✓ Each visit planned around your home &nbsp;·&nbsp; ✓ Rate only what was covered</p>
   ${s.mixed ? `<div class="note amber">You also mentioned an old issue. Please report it with <b>Help</b> on your last booking, so it is fixed there and not paid for again.</div>` : ""}
-  ${L.visits ? `<div class="pkg personal"><div class="head"><h2>✨ Personalised for you</h2>${chosenAdd.length ? `<span class="pill-tag pt-more">Costs more</span>` : `<span class="pill-tag pt-free">Same price</span>`}</div>
-    <p class="small">Everything in the standard package, planned around your last ${L.visits > 1 ? `${L.visits} visits` : "visit"}.</p>
+  ${L.visits ? `<div class="pkg personal"><div class="head"><h2>✨ Personalised</h2>${chosenAdd.length ? `<span class="pill-tag pt-more">Costs more</span>` : `<span class="pill-tag pt-free">Same price</span>`}</div>
+    <p class="small">Based on your feedback from ${L.visits > 1 ? `your last ${L.visits} bookings` : "your last booking"}. Everything in Regular, plus:</p>
     ${B.focus.length ? `<h3>Extra focus <span class="pill-tag pt-free">No extra cost</span></h3><ul>${B.focus.map((f) => `<li>${esc(f.label)} <span class="why">· ${esc(f.why)}</span></li>`).join("")}</ul>` : ""}
     ${B.addons.length ? `<h3>Add to your package</h3>${B.addons.map((a) => `<label class="addon"><input type="checkbox" data-add="${esc(a.label)}" ${s.addons[a.label] ? "checked" : ""}> ${esc(a.label)} <span class="why">· ${esc(a.why)}</span></label>`).join("")}<p class="small">Add-ons cost the usual add-on price, shown at checkout.</p>` : ""}
     ${B.keep.length ? `<h3>Keep as before</h3><div class="tasks">${B.keep.map((k) => `<span class="task">✓ ${esc(k)}</span>`).join("")}</div>` : ""}
@@ -146,10 +146,10 @@ function screenService(v, s) {
     ${traceBox([["learn", `${L.visits} saved visit${L.visits > 1 ? "s" : ""}: ${L.keep.length} kept, ${L.focus.length + L.improving.length} need focus, ${L.scope.length} outside package`], ["make_bundle", `${B.focus.length} focus (no extra cost), ${B.addons.length} add-on${B.addons.length === 1 ? "" : "s"}, ${B.care.length} care note${B.care.length === 1 ? "" : "s"}`]])}
     <button class="btn amber block" data-pick="personal">Choose personalised</button></div>` :
     `<div class="note amber">✨ After your first ${CATEGORIES[c].label.toLowerCase()} cleaning, tell us what was covered. Your next package will be personalised here.</div>`}
-  <div class="pkg"><div class="head"><h2>Standard package</h2><span class="pill-tag pt-slate">Usual price</span></div>
+  <div class="pkg"><div class="head"><h2>Regular</h2><span class="pill-tag pt-slate">Usual price</span></div>
     <div class="tasks">${B.standard.map((t) => `<span class="task">${esc(t)}</span>`).join("")}</div>
     <p class="small">Typical tasks. Your actual package list is shown when you book.</p>
-    <button class="btn ${L.visits ? "alt" : "teal"} block" data-pick="standard">Choose standard</button></div>`;
+    <button class="btn ${L.visits ? "alt" : "teal"} block" data-pick="standard">Choose regular</button></div>`;
   $$("[data-add]", v).forEach((x) => (x.onchange = () => { s.addons[x.dataset.add] = x.checked; render(); }));
   $$("[data-pick]", v).forEach((x) => (x.onclick = () => push("book", { cat: c, pkg: x.dataset.pick, addons: x.dataset.pick === "personal" ? chosenAdd.map((a) => a.label) : [], date: addDays(today(), 2) })));
 }
@@ -165,7 +165,7 @@ function screenBook(v, s) {
   <div class="card"><h2>What matters most this time?</h2><p class="small">Pick up to 3. We'll check these after the visit.</p>
     <div class="chips">${prioOpts(c, s).map((a) => `<button class="chip" data-pr="${a.id}" aria-pressed="${(s.prio ||= []).includes(a.id)}">${esc(a.label)}</button>`).join("")}</div></div>
   <div class="card"><div class="q"><label class="lab" for="bd">Date</label><input type="date" id="bd" min="${today()}" value="${s.date}"></div>
-    <p class="small" style="margin:0">${s.pkg === "personal" ? `✨ Personalised package${s.addons.length ? ` + ${s.addons.length} add-on${s.addons.length > 1 ? "s" : ""}` : ""}` : "Standard package"}</p></div>
+    <p class="small" style="margin:0">${s.pkg === "personal" ? `✨ Personalised package${s.addons.length ? ` + ${s.addons.length} add-on${s.addons.length > 1 ? "s" : ""}` : ""}` : "Regular package"}</p></div>
   <div class="sticky"><button class="btn teal block" id="go">Book (demo)</button><p class="small" style="text-align:center;margin:6px 0 0">Demo only. Nothing is booked or sent.</p></div>`;
   $$("[data-q]", v).forEach((b) => (b.onclick = () => { ans._note = $("#hn").value.trim(); ans[b.dataset.q] = ans[b.dataset.q] === b.dataset.o ? undefined : b.dataset.o; if (!ans[b.dataset.q]) delete ans[b.dataset.q]; save(); render(); }));
   $("#hn").onchange = (e) => { ans._note = e.target.value.trim(); save(); };
@@ -210,7 +210,7 @@ function tabBookings(v) {
       <div class="row" style="margin-top:10px"><button class="btn alt" data-rec="${b.id}">View record</button><button class="btn teal" data-again="${b.category}">Book again</button></div></div>`;
   };
   v.innerHTML = `${consentBox()}<div class="seg"><button data-seg="upcoming" aria-pressed="${seg === "upcoming"}">Upcoming (${up.length})</button><button data-seg="past" aria-pressed="${seg === "past"}">Past (${past.length})</button></div>
-  ${seg === "upcoming" ? (up.length ? up.map((b) => `<div class="card"><div class="bk"><span class="ic c-${b.category}">${ICON[b.category]}</span><div class="info"><b>${NAME[b.category]}</b><span class="small">${fmt(b.date)} · ${b.pkg === "personal" ? "✨ Personalised" : "Standard"}${b.addons?.length ? ` + ${b.addons.length} add-on${b.addons.length > 1 ? "s" : ""}` : ""}</span></div></div>
+  ${seg === "upcoming" ? (up.length ? up.map((b) => `<div class="card"><div class="bk"><span class="ic c-${b.category}">${ICON[b.category]}</span><div class="info"><b>${NAME[b.category]}</b><span class="small">${fmt(b.date)} · ${b.pkg === "personal" ? "✨ Personalised" : "Regular"}${b.addons?.length ? ` + ${b.addons.length} add-on${b.addons.length > 1 ? "s" : ""}` : ""}</span></div></div>
       <div class="row" style="margin-top:10px"><button class="btn blue" data-brief="${b.id}">Notes for professional</button><button class="btn alt" data-done="${b.id}">Mark done</button></div>
       <button class="x" style="margin-top:8px" data-cancel="${b.id}">Remove</button></div>`).join("") : `<p class="empty" style="margin:10px 2px 14px">No upcoming cleanings.</p><button class="btn teal block" data-tohome>Book a cleaning</button>`)
   : `${past.map(pastCard).join("") || `<p class="empty" style="margin:10px 2px 14px">No past cleanings yet.</p>`}<button class="btn alt block" data-addpast>+ Add a past cleaning</button>`}`;
@@ -235,58 +235,58 @@ function screenAddPast(v, s) {
 }
 
 // ================= FEEDBACK FLOW =================
-const FSTEPS = ["What was covered", "Photos", "Next visit", "Rate"];
+const FSTEPS = ["What was covered", "Next booking", "Rate"];
 function startFeedback(id) {
   const b = S.bookings.find((x) => x.id === id);
   const tasks = taskList(b.category).map((a) => a.id);
   (b.addons || []).forEach((lab) => { const a = CATEGORIES[b.category].areas.find((x) => x.label === lab); if (a && !tasks.includes(a.id)) tasks.push(a.id); });
-  b.visit ||= { tasks, ticks: {}, labels: {}, added: [], damage: { level: "none", area: "" }, notes: "", photos: {}, record: null, next: null, rating: null, submitted: false };
+  b.visit ||= { tasks, ticks: Object.fromEntries(tasks.map((t) => [t, "good"])), labels: {}, added: [], damage: { level: "none", area: "" }, notes: "", photos: {}, record: null, next: null, rating: null, submitted: false };
   push("feedback", { id, step: 1 });
 }
 function screenFeedback(v, s) {
   const b = S.bookings.find((x) => x.id === s.id); if (!b) { ui.stack.pop(); return render(); }
   const f = b.visit, c = b.category;
   setTitle(CATEGORIES[c].label + " · " + fmtShort(b.date));
-  const head = `<div class="stepname">Step ${s.step} of 4 · ${FSTEPS[s.step - 1]}</div><div class="progress"><span style="width:${s.step * 25}%"></span></div>`;
+  const head = `<div class="stepname">Step ${s.step} of 3 · ${FSTEPS[s.step - 1]}</div><div class="progress"><span style="width:${(s.step * 100) / 3}%"></span></div>`;
   if (s.step === 1) {
     const all = [...f.tasks, ...f.added];
-    const left = all.filter((t) => !f.ticks[t]).length;
-    v.innerHTML = `${head}<div class="card"><h2>Was each task covered?</h2>
-      ${all.map((t) => `<div class="trow ${s.tried && !f.ticks[t] ? "need" : ""}"><div class="nm">${esc(labelOf(c, t, b))}${f.added.includes(t) ? `<span class="new-tag">added</span><button class="x" data-rm="${t}">remove</button>` : ""}</div>
-        <div class="chips">${STATUS.map((st) => `<button class="chip ${st.tone}" data-t="${t}" data-st="${st.id}" aria-pressed="${f.ticks[t] === st.id}">${st.label}</button>`).join("")}</div></div>`).join("")}</div>
-      <div class="card"><div class="q"><label class="lab" for="nt">Anything else not cleaned, or any comment? (optional)</label><textarea id="nt" maxlength="1000" placeholder="e.g. They forgot to clean the ceiling. Floor was spotless.">${esc(f.notes)}</textarea></div>
+    v.innerHTML = `<div class="done-banner"><div class="tick">✓</div><div><b>Service completed</b><span>${NAME[c]} · ${fmt(b.date)}</span></div></div>
+      ${b.demo ? `<div class="chips demo-row"><span class="small" style="align-self:center;white-space:nowrap">Demo. Try another:</span>${ORDER.filter((k) => k !== c).map((k) => `<button class="chip" data-demo="${k}">${ICON[k]} ${CATEGORIES[k].label}</button>`).join("")}</div>` : ""}
+      ${head}
+      <div class="card"><h2>What was covered?</h2><p class="small">Everything is ticked. Untick what was not done.</p>
+      ${all.map((t) => { const on = f.ticks[t] === "good" || f.ticks[t] === "partly"; return `<div class="crow ${on ? "" : "off"}"><label><input type="checkbox" data-cb="${t}" ${on ? "checked" : ""}> <span>${esc(labelOf(c, t, b))}</span>${f.added.includes(t) ? `<span class="new-tag">added</span>` : ""}</label>
+        ${on ? "" : `<div class="mini-row"><button class="mini" data-nip="${t}" aria-pressed="${f.ticks[t] === "not_in_package"}">Not in my package</button>${f.added.includes(t) ? `<button class="x" data-rm="${t}">remove</button>` : ""}</div>`}</div>`; }).join("")}</div>
+      <div class="card"><div class="q"><label class="lab" for="nt">Others (optional)</label><textarea id="nt" maxlength="1000" placeholder="e.g. They forgot to clean the ceiling. Floor was spotless.">${esc(f.notes)}</textarea></div>
       <div id="aiAdd"></div>
+      <div class="q"><span class="lab">Before and after photos (optional)</span><div class="photos small-ph">${["before", "after"].map((k) => `<div class="slot">${f.photos[k] ? `<div><img src="${f.photos[k]}" alt="${k} photo"><button class="x" data-px="${k}">Remove</button></div>` : `<label>📷 Add ${k}<input type="file" accept="image/*" data-ph="${k}" hidden></label>`}</div>`).join("")}</div></div>
       <div class="q" style="margin:0"><span class="lab">Was anything damaged?</span><div class="chips">${[["none", "No", "good"], ["slight", "Slight", "mid"], ["serious", "Serious", "bad"]].map(([id, l, t]) => `<button class="chip ${t}" data-dmg="${id}" aria-pressed="${f.damage.level === id}">${l}</button>`).join("")}</div>
       ${f.damage.level !== "none" ? `<select id="da" style="margin-top:8px"><option value="">Which part?</option>${all.map((t) => `<option value="${t}" ${f.damage.area === t ? "selected" : ""}>${esc(labelOf(c, t, b))}</option>`).join("")}</select>${f.damage.level === "serious" ? `<p class="small" style="margin:8px 0 0">For serious damage, please also report it using Help on this booking in the app.</p>` : ""}` : ""}</div></div>
-      <div class="sticky"><button class="btn violet block" id="next1">${left ? `${left} task${left > 1 ? "s" : ""} left to answer` : "Next"}</button></div>`;
+      <div class="sticky"><button class="btn violet block" id="next1">Next</button></div>`;
     const nt = $("#nt");
     const scan = () => {
       f.notes = nt.value;
       const found = extraMissedItems(f.notes, c).filter((x) => !all.includes(x.id));
       $("#aiAdd").innerHTML = found.length ? `<div class="ask"><p>From your note, these were not cleaned. Add them?</p><div class="chips">${found.map((x) => `<button class="chip" data-addx="${x.id}" data-l="${esc(x.label)}">+ ${esc(x.label)}</button>`).join("")}</div></div>` : "";
-      $$("[data-addx]").forEach((x) => (x.onclick = () => { f.added.push(x.dataset.addx); f.labels[x.dataset.addx] = x.dataset.l; f.ticks[x.dataset.addx] = "missed"; f.record = null; save(); render(); }));
+      $$("[data-addx]").forEach((x) => (x.onclick = () => { f.added.push(x.dataset.addx); f.labels[x.dataset.addx] = x.dataset.l; f.ticks[x.dataset.addx] = "missed"; f.record = null; save(); keepScroll(); }));
     };
     nt.oninput = () => { clearTimeout(scan.h); scan.h = setTimeout(scan, 300); };
     scan();
-    $$("[data-t]", v).forEach((x) => (x.onclick = () => { f.notes = nt.value; f.ticks[x.dataset.t] = x.dataset.st; f.record = null; save(); const y = $("#view").scrollTop; render(); $("#view").scrollTop = y; }));
-    $$("[data-rm]", v).forEach((x) => (x.onclick = () => { f.notes = nt.value; f.added = f.added.filter((t) => t !== x.dataset.rm); delete f.ticks[x.dataset.rm]; f.record = null; render(); }));
-    $$("[data-dmg]", v).forEach((x) => (x.onclick = () => { f.notes = nt.value; f.damage.level = x.dataset.dmg; if (x.dataset.dmg === "none") f.damage.area = ""; f.record = null; const y = $("#view").scrollTop; render(); $("#view").scrollTop = y; }));
+    const keep = () => { f.notes = nt.value; f.record = null; save(); keepScroll(); };
+    $$("[data-cb]", v).forEach((x) => (x.onchange = () => { f.ticks[x.dataset.cb] = x.checked ? "good" : "missed"; keep(); }));
+    $$("[data-nip]", v).forEach((x) => (x.onclick = () => { const t = x.dataset.nip; f.ticks[t] = f.ticks[t] === "not_in_package" ? "missed" : "not_in_package"; keep(); }));
+    $$("[data-rm]", v).forEach((x) => (x.onclick = () => { f.added = f.added.filter((t) => t !== x.dataset.rm); delete f.ticks[x.dataset.rm]; keep(); }));
+    $$("[data-dmg]", v).forEach((x) => (x.onclick = () => { f.damage.level = x.dataset.dmg; if (x.dataset.dmg === "none") f.damage.area = ""; keep(); }));
+    $$("[data-ph]", v).forEach((x) => (x.onchange = () => { f.notes = nt.value; photoIn(x.files[0], (d) => { f.photos[x.dataset.ph] = d; save(); keepScroll(); }); }));
+    $$("[data-px]", v).forEach((x) => (x.onclick = () => { delete f.photos[x.dataset.px]; keep(); }));
+    $$("[data-demo]", v).forEach((x) => (x.onclick = () => { b.category = x.dataset.demo; b.visit = null; ui.stack.pop(); startFeedback(b.id); }));
     $("#da") && ($("#da").onchange = (e) => { f.damage.area = e.target.value; f.record = null; });
-    $("#next1").onclick = () => {
+    $("#next1").onclick = async () => {
       f.notes = nt.value;
-      if (left) { s.tried = true; render(); $(".trow.need")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       if (f.damage.level !== "none" && !f.damage.area) { toast("Choose which part was damaged."); return; }
-      f.record = null; s.step = 2; save(); render(); $("#view").scrollTop = 0;
+      if (!f.record) await runAnalysis(b);
+      s.step = 2; save(); render(); $("#view").scrollTop = 0;
     };
   } else if (s.step === 2) {
-    v.innerHTML = `${head}<div class="card"><h2>Before and after photos</h2><p class="small">Optional. Only the surface, please: no people, papers or valuables. Photos stay on this phone.</p>
-      <div class="photos">${["before", "after"].map((k) => `<div class="slot">${f.photos[k] ? `<div><img src="${f.photos[k]}" alt="${k} photo"><button class="x" data-px="${k}">Remove</button></div>` : `<label>📷<br>Add ${k} photo<input type="file" accept="image/*" data-ph="${k}" hidden></label>`}</div>`).join("")}</div></div>
-      <div class="sticky row"><button class="btn alt" id="b2">Back</button><button class="btn violet" id="n2">${f.photos.before || f.photos.after ? "Next" : "Skip"}</button></div>`;
-    $$("[data-ph]", v).forEach((x) => (x.onchange = () => photoIn(x.files[0], (d) => { f.photos[x.dataset.ph] = d; save(); render(); })));
-    $$("[data-px]", v).forEach((x) => (x.onclick = () => { delete f.photos[x.dataset.px]; save(); render(); }));
-    $("#b2").onclick = () => { s.step = 1; render(); };
-    $("#n2").onclick = async () => { if (!f.record) await runAnalysis(b); s.step = 3; render(); $("#view").scrollTop = 0; };
-  } else if (s.step === 3) {
     if (!f.record) { v.innerHTML = head + `<p class="small">Reading…</p>`; runAnalysis(b).then(render); return; }
     const r = f.record, sug = suggestNext(r.findings);
     f.next ||= { days: sug.days, date: addDays(b.date, sug.days) };
@@ -297,7 +297,7 @@ function screenFeedback(v, s) {
       ${expectBox(b)}
       ${r.questions.map((q, i) => r.answered?.[i] ? "" : `<div class="ask"><p>${esc(q.text)}</p><div class="chips">${q.options.map((o, j) => `<button class="chip" data-ans="${i}" data-j="${j}">${esc(o)}</button>`).join("")}</div></div>`).join("")}
       <details class="card"><summary><b>Your record</b> <span class="small">· ${r.findings.length} tasks, open to check</span></summary><div style="margin-top:10px">${r.findings.map((x, i) => `<div class="find o-${x.outcome}"><span>${esc(x.label)}${/note|AI/.test(x.source) ? `<span class="src">from note</span>` : ""}</span><select data-fix="${i}" aria-label="Result for ${esc(x.label)}">${opts.map((o) => `<option value="${o}" ${o === x.outcome ? "selected" : ""}>${OUTCOME_LABEL[o]}</option>`).join("")}</select></div>`).join("")}</div></details>
-      <div class="card"><h2>Next ${CATEGORIES[c].label.toLowerCase()} cleaning</h2><p class="small">${esc(sug.reason)}</p>
+      <div class="card"><h2>When should you book next?</h2><p class="small">${esc(sug.reason)}</p>
       <div class="days">${[30, 45, 60].map((d) => `<button data-days="${d}" aria-pressed="${f.next.days === d}"><span class="sug">${d === sug.days ? "Suggested" : "&nbsp;"}</span><b>${d}</b><span>days · ${fmtShort(addDays(b.date, d))}</span></button>`).join("")}</div>
       <button class="x" id="ics" style="color:var(--blue)">Add a reminder to my calendar</button></div>
       ${traceBox(visitTrace(b, sug))}
@@ -307,8 +307,8 @@ function screenFeedback(v, s) {
     $$("[data-ans]", v).forEach((x) => (x.onclick = () => answerQ(b, +x.dataset.ans, +x.dataset.j)));
     $("#loadAI") && ($("#loadAI").onclick = () => { ui.useAI = true; loadAI().then(async () => { await runAnalysis(b); toast("Read again with the AI model."); render(); }).catch(() => { ui.useAI = false; toast("The AI model could not load here. Rules still work."); render(); }); render(); });
     $("#ics").onclick = () => ics(b);
-    $("#b3").onclick = () => { s.step = 2; render(); };
-    $("#n3").onclick = () => { s.step = 4; render(); $("#view").scrollTop = 0; };
+    $("#b3").onclick = () => { s.step = 1; render(); };
+    $("#n3").onclick = () => { s.step = 3; render(); $("#view").scrollTop = 0; };
   } else {
     const r = f.record; const covered = r.findings.filter((x) => x.outcome === "good" || x.outcome === "partly");
     f.rating ||= { stars: 0, tags: [] };
@@ -321,7 +321,7 @@ function screenFeedback(v, s) {
       <div class="sticky row"><button class="btn alt" id="b4">Back</button><button class="btn teal" id="sub" ${f.rating.stars ? "" : "disabled"}>Submit</button></div>`;
     $$("[data-star]", v).forEach((x) => (x.onclick = () => { f.rating.stars = +x.dataset.star; render(); }));
     $$("[data-tag]", v).forEach((x) => (x.onclick = () => { const t = x.dataset.tag; f.rating.tags = f.rating.tags.includes(t) ? f.rating.tags.filter((y) => y !== t) : [...f.rating.tags, t]; render(); }));
-    $("#b4").onclick = () => { s.step = 3; render(); };
+    $("#b4").onclick = () => { s.step = 2; render(); };
     $("#sub").onclick = () => { f.submitted = true; S.bookings.filter((x) => x.status === "upcoming" && x.category === c).forEach((x) => (x.brief = makeBrief(c, x))); save(); ui.stack = [{ name: "record", id: b.id, fresh: true }]; render(); $("#view").scrollTop = 0; };
   }
 }
@@ -492,4 +492,9 @@ function loadSample() {
   save(); ui.tab = "home"; ui.stack = []; render(); $("#view").scrollTop = 0; toast("Sample home loaded (made up).");
 }
 
-render();
+// first open: show the just-completed service straight away (a demo booking for new visitors)
+(function firstOpen() {
+  if (!S.bookings.length) { S.bookings.push({ id: uid(), category: "bathroom", date: today(), status: "done", pkg: "standard", addons: [], created: today(), demo: true }); }
+  const p = pending().sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (p) { ui.tab = "home"; startFeedback(p.id); } else render();
+})();

@@ -11,7 +11,7 @@ Built as the Part 5 MVP of a product case study on repeat bookings. Not made by,
 0. **Need check**: before any bundle, one tap (or a sentence) on why the customer is back. New need → bundle. Only last visit's leftover → Help on that booking, no paid suggestion. House help can manage / just looking → nothing suggested.
 1. **Home**: pick a cleaning (bathroom, kitchen, full home, sofa, carpet, mattress). A "Personalised for you" bundle appears after the first visit.
 2. **Book**: 2–5 quick questions about surfaces (floor, walls, taps, sofa or carpet material), and "What matters most this time?" (up to 3 tasks).
-3. **After the visit**: tick every task as Covered, Partly, Not covered or Not in my package (required). Notes like "they forgot the ceiling" add new tasks. Optional before/after photos.
+3. **After the visit**: the app opens on "Service completed". Every task starts ticked; the customer unticks what was not done (and can mark it "Not in my package"). Notes like "they forgot the ceiling" add new tasks. Optional before/after photos.
 4. **Next visit**: suggested in 30, 45 or 60 days (earlier when more was missed), with a calendar reminder.
 5. **Expected vs actual**: the chosen priorities are compared with what happened. A "How CleanProof decided" trace shows each step (extract_outcome, find_extra_tasks, check_conflicts, compare_expectations, suggest_next, classify_need, make_bundle).
 6. **Booked again?**: the visit record asks whether any home service was booked since (self-reported leading indicator).
