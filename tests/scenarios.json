@@ -1,0 +1,26 @@
+{
+  "note": "Hand-written test scenarios (by Claude, to be reviewed by the product owner). Each has the route a careful human would choose. Not real customer data.",
+  "focus_context": ["Hard-water marks", "Shower glass", "Ceiling and corners"],
+  "cases": [
+    { "id": "N01", "tool": "classify_need", "input": "Guests are coming this weekend, need the bathroom done", "expected": "new" },
+    { "id": "N02", "tool": "classify_need", "input": "The white marks on the shower glass from last time are still there. Can someone come back?", "expected": "same_unresolved" },
+    { "id": "N03", "tool": "classify_need", "input": "My maid can manage the regular cleaning this month", "expected": "routine" },
+    { "id": "N04", "tool": "classify_need", "input": "Diwali is coming and the hard water marks are still there", "expected": "mixed" },
+    { "id": "N05", "tool": "classify_need", "input": "Not now, just checking what was done", "expected": "none" },
+    { "id": "N06", "tool": "classify_need", "input": "It's been two months, time for the monthly clean", "expected": "new" },
+    { "id": "N07", "tool": "classify_need", "input": "The ceiling was never done, I want it redone", "expected": "same_unresolved" },
+    { "id": "N08", "tool": "classify_need", "input": "We are moving out next week", "expected": "new" },
+    { "id": "N09", "tool": "classify_need", "input": "hmm", "expected": "unclear" },
+    { "id": "N10", "tool": "classify_need", "input": "Relatives are visiting for the wedding", "expected": "new" },
+    { "id": "E01", "tool": "extract_outcome", "category": "bathroom", "notes": "Floor and toilet were spotless but the mirror was not cleaned.", "expected": { "floor": "good", "toilet": "good", "mirror": "missed" } },
+    { "id": "E02", "tool": "extract_outcome", "category": "kitchen", "notes": "Chimney was not cleaned, they said it is not included in the package.", "expected": { "chimney": "not_in_package" } },
+    { "id": "E03", "tool": "extract_outcome", "category": "sofa", "notes": "Seats look fresh but the coffee stain is still visible.", "expected": { "seats": "good", "stains": "remains" } },
+    { "id": "E04", "tool": "extract_outcome", "category": "home", "notes": "Acid used on the marble floor left dull patches.", "expected": { "floors": "damage" } },
+    { "id": "E05", "tool": "extract_outcome", "category": "bathroom", "notes": "Wall tiles were only half done.", "expected": { "wall_tiles": "partly" } },
+    { "id": "E06", "tool": "extract_outcome", "category": "mattress", "notes": "Mattress stayed damp till night and the stains did not come off.", "expected": { "stains": "remains" } },
+    { "id": "E07", "tool": "extra_items", "category": "bathroom", "notes": "They forgot to clean the ceiling and the window.", "expected": ["ceiling", "window"] },
+    { "id": "D01", "tool": "suggest_next", "findings": ["good", "good", "good", "good", "good"], "expected": 60 },
+    { "id": "D02", "tool": "suggest_next", "findings": ["good", "good", "good", "good", "good", "missed"], "expected": 45 },
+    { "id": "D03", "tool": "suggest_next", "findings": ["good", "missed", "missed", "missed", "partly"], "expected": 30 }
+  ]
+}

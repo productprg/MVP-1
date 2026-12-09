@@ -8,17 +8,23 @@ CleanProof is a concept phone app (customer side) for home cleaning. Live: https
 Built as the Part 5 MVP of a product case study on repeat bookings. Not made by, or linked to, Urban Company.
 
 ## The flow
+0. **Need check**: before any bundle, one tap (or a sentence) on why the customer is back. New need → bundle. Only last visit's leftover → Help on that booking, no paid suggestion. House help can manage / just looking → nothing suggested.
 1. **Home**: pick a cleaning (bathroom, kitchen, full home, sofa, carpet, mattress). A "Personalised for you" bundle appears after the first visit.
-2. **Book**: 2–5 quick questions about surfaces (floor, walls, taps, sofa or carpet material).
+2. **Book**: 2–5 quick questions about surfaces (floor, walls, taps, sofa or carpet material), and "What matters most this time?" (up to 3 tasks).
 3. **After the visit**: tick every task as Covered, Partly, Not covered or Not in my package (required). Notes like "they forgot the ceiling" add new tasks. Optional before/after photos.
 4. **Next visit**: suggested in 30, 45 or 60 days (earlier when more was missed), with a calendar reminder.
-5. **Rate**: the professional is rated only on the work that was covered.
-6. **Bundle**: missed tasks become extra focus at no extra cost; tasks outside the package become add-ons (usual add-on price, no new prices).
+5. **Expected vs actual**: the chosen priorities are compared with what happened. A "How CleanProof decided" trace shows each step (extract_outcome, find_extra_tasks, check_conflicts, compare_expectations, suggest_next, classify_need, make_bundle).
+6. **Booked again?**: the visit record asks whether any home service was booked since (self-reported leading indicator).
+7. **Rate**: the professional is rated only on the work that was covered.
+8. **Bundle**: missed tasks become extra focus at no extra cost; tasks outside the package become add-ons (usual add-on price, no new prices).
 
 ## How the AI works
 - **Rules** (always on): a lexicon reader for areas, outcomes, damage, package words and time pressure. English and some Hinglish.
 - **Optional in-browser model**: `Xenova/nli-deberta-v3-xsmall` (zero-shot) via Transformers.js. Downloads once (about 40 MB) and runs on the device.
 - No server, no API key. Records stay in the browser (localStorage) only if the user agrees; they can download or delete them.
+
+## Does the AI choose right?
+`tests/scenarios.json` holds 20 hand-labelled scenarios (need routing, outcome reading, extra tasks, next date). `tests/scenarios.test.mjs` scores them on every push (target 90%, from the spec). The first run scored 18/20; two rule gaps were fixed ("redone", lists like "the ceiling and the window"). The cases were written by the builder, so a blind set from real users is the next step.
 
 ## What it does not do
 No booking, no messages to the company or professionals, no account access, no scraping, no discounts or price changes, no tracking of professionals (the scoped rating stays on the device), no chemical advice, no photo analysis.
@@ -30,4 +36,6 @@ Numbers on the About tab come from the [UC Discovery Engine](https://gangulapall
 ```
 python3 -m http.server 8000
 ```
-Tests: `node tests/engine.test.mjs`
+Tests: `node tests/engine.test.mjs`, `node tests/scenarios.test.mjs`, and `node tests/e2e.cjs` (browser flow + AI model).
+
+Design: styled like a typical home-services app (black, white, purple; Inter). Concept prototype, not affiliated with Urban Company.

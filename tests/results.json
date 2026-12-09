@@ -1,0 +1,24 @@
+{
+  "run_at": "2026-12-09T23:40:01.514Z",
+  "passed": 20,
+  "total": 20,
+  "by_tool": {
+    "classify_need": {
+      "passed": 10,
+      "total": 10
+    },
+    "extract_outcome": {
+      "passed": 6,
+      "total": 6
+    },
+    "extra_items": {
+      "passed": 1,
+      "total": 1
+    },
+    "suggest_next": {
+      "passed": 3,
+      "total": 3
+    }
+  },
+  "failures": []
+}

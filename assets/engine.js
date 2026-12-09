@@ -454,12 +454,22 @@ export function extraMissedItems(text, category) {
   const out = [];
   for (const clause of splitClauses(text)) {
     for (const re0 of MISS_PATTERNS) for (const m of clause.matchAll(new RegExp(re0.source, "gi"))) {
-      let phrase = m[1].trim().toLowerCase().replace(/\s+(properly|again|well|today|this time)$/, "");
-      if (STOP.has(phrase) || phrase.split(" ").length > 4) continue;
-      const known = findAreas(phrase, category);
-      const id = known[0] || "c_" + phrase.replace(/[^a-z]+/g, "_");
-      const label = known[0] ? CATEGORIES[category].areas.find((a) => a.id === known[0]).label : phrase[0].toUpperCase() + phrase.slice(1);
-      if (!out.some((o) => o.id === id)) out.push({ id, label, quote: clause, custom: !known[0] });
+      // "the ceiling and the window" -> both
+      const phrases = [m[1]];
+      let rest = clause.slice(m.index + m[0].length);
+      for (let k = 0; k < 3; k++) {
+        const n = rest.match(/^\s*(?:,\s*)?(?:and\s+|,\s*)(?:also\s+)?(?:the\s+|my\s+)?([a-z][a-z\s-]{2,30}?)(?=[.,;!]|\s+(?:and|but|too|also)\b|$)/i);
+        if (!n || /^(skipped|missed|left|forgot|forget|didn|did|never|was|were|is|are|he|she|they|it|i|we|then|also|rest)\b/i.test(n[1])) break;
+        phrases.push(n[1]); rest = rest.slice(n[0].length);
+      }
+      for (const raw of phrases) {
+        const phrase = raw.trim().toLowerCase().replace(/\s+(properly|again|well|today|this time|completely|at all)$/, "");
+        if (STOP.has(phrase) || phrase.split(" ").length > 4) continue;
+        const known = findAreas(phrase, category);
+        const id = known[0] || "c_" + phrase.replace(/[^a-z]+/g, "_");
+        const label = known[0] ? CATEGORIES[category].areas.find((a) => a.id === known[0]).label : phrase[0].toUpperCase() + phrase.slice(1);
+        if (!out.some((o) => o.id === id)) out.push({ id, label, quote: clause, custom: !known[0] });
+      }
     }
   }
   return out;
@@ -484,4 +494,47 @@ export function makeBundle(learned, category) {
   const addons = learned.scope.map((f) => ({ label: f.label, why: "not in your last package" }));
   const keep = learned.keep.map((f) => f.label);
   return { category, label: cat.label, standard, focus, addons, keep, care: learned.care.map((c) => c.short || c.text), costsMore: addons.length > 0 };
+}
+
+// ---------------- need check (spec: classify_need before any paid suggestion) ----------------
+export const NEED = {
+  new: { label: "New cleaning need", route: "bundle" },
+  mixed: { label: "New need, plus an old issue", route: "bundle" },
+  same_unresolved: { label: "Only last visit's leftover", route: "help" },
+  routine: { label: "House help can manage", route: "none" },
+  none: { label: "No need right now", route: "none" },
+  unclear: { label: "Not clear yet", route: "ask" },
+};
+const NEED_WORDS = {
+  none: ["not now", "no need", "don't need", "do not need", "just checking", "just looking", "maybe later", "later", "next month", "abhi nahi", "nothing right now"],
+  routine: ["maid", "bai", "house help", "househelp", "my help", "didi", "cook", "helper at home"],
+  routineVerb: ["can do", "can manage", "will do", "will manage", "manages", "is enough", "enough", "handles", "takes care"],
+  old: ["still", "redone", "redo it", "never done", "never cleaned", "leftover", "left over", "come back", "redo", "re-do", "not fixed", "same problem", "same issue", "last time", "last visit", "previous visit", "from before", "pending", "was not done", "wasn't done", "unfinished", "complaint", "refund", "warranty"],
+  fresh: ["guest", "guests", "party", "festival", "diwali", "holi", "eid", "christmas", "puja", "pooja", "wedding", "moving", "shifting", "move in", "move out", "monthly", "regular", "routine clean", "due", "dirty again", "time for", "it's been", "its been", "deep clean", "renovation", "painting", "baby", "new baby", "visitors", "relatives", "family coming", "season", "monsoon", "summer"],
+};
+const hasAny = (t, list) => list.filter((w) => new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`, "i").test(t));
+
+export function classifyNeed(text, learned = null) {
+  const t = String(text || "").toLowerCase().replace(/-/g, " ").trim();
+  if (!t) return { need: "unclear", why: ["no answer yet"] };
+  const none = hasAny(t, NEED_WORDS.none);
+  const routine = hasAny(t, NEED_WORDS.routine).length && hasAny(t, NEED_WORDS.routineVerb).length;
+  const old = hasAny(t, NEED_WORDS.old);
+  const fresh = hasAny(t, NEED_WORDS.fresh);
+  // an old issue is stronger when it names a task that was not covered last time
+  const focusHit = learned ? [...learned.focus, ...learned.damage].filter((f) => t.includes(f.label.toLowerCase().replace(/-/g, " ").split(" ").slice(0, 2).join(" "))).map((f) => f.label) : [];
+  if (routine) return { need: "routine", why: hasAny(t, NEED_WORDS.routine) };
+  if (fresh.length && (old.length || focusHit.length)) return { need: "mixed", why: [...fresh, ...old, ...focusHit] };
+  if (fresh.length) return { need: "new", why: fresh };
+  if (old.length || focusHit.length) return { need: "same_unresolved", why: [...old, ...focusHit] };
+  if (none.length) return { need: "none", why: none };
+  return { need: "unclear", why: ["no clear signal"] };
+}
+
+// ---------------- expected vs actual ----------------
+export function compareExpectations(priorities = [], findings = [], labels = {}) {
+  return priorities.map((id) => {
+    const f = findings.find((x) => x.area === id);
+    return { id, label: f?.label || labels[id] || id, outcome: f ? f.outcome : "unsure", met: f?.outcome === "good" };
+  });
 }
