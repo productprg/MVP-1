@@ -6,11 +6,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }
       - name: Engine tests
         run: node tests/engine.test.mjs
       - name: Install browser
-        run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+        run: npm i --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: End-to-end (flow + in-browser AI model)
         run: |
           python3 -m http.server 8000 &
