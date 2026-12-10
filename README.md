@@ -7,11 +7,14 @@ CleanProof is a concept phone app (customer side) for home cleaning. Live: https
 
 Built as the Part 5 MVP of a product case study on repeat bookings. Not made by, or linked to, Urban Company.
 
+## Layout
+On a laptop: left panel lists every tab and feature (fixed); the phone is in the middle; the right panel is a 12-step guided tour that says what to tap next and why, and highlights that button in the phone.
+
 ## The flow
 0. **Need check**: before any bundle, one tap (or a sentence) on why the customer is back. New need → bundle. Only last visit's leftover → Help on that booking, no paid suggestion. House help can manage / just looking → nothing suggested.
 1. **Home**: pick a cleaning (bathroom, kitchen, full home, sofa, carpet, mattress). A "Personalised for you" bundle appears after the first visit.
-2. **Book**: 2–5 quick questions about surfaces (floor, walls, taps, sofa or carpet material), and "What matters most this time?" (up to 3 tasks).
-3. **After the visit**: the app opens on "Service completed". Every task starts ticked; the customer unticks what was not done (and can mark it "Not in my package"). Notes like "they forgot the ceiling" add new tasks. Optional before/after photos.
+2. **Book**: "Fit to my home" brings in the Account → My home answers (rooms: bathroom, kitchen, living room, bedroom, gym, balcony, household), and "What matters most this time?" (up to 3 tasks).
+3. **After the visit**: the app opens on "Service completed". Every task starts ticked; the customer unticks what was not done (and can mark it "Not in my package"). Notes like "they forgot the ceiling" add new tasks. "What could have been better?" (products, way of cleaning, damage, time, equipment, communication, or free text) becomes expectations for the next visit. Optional before/after photos.
 4. **Next visit**: suggested in 30, 45 or 60 days (earlier when more was missed), with a calendar reminder.
 5. **Expected vs actual**: the chosen priorities are compared with what happened. A "How CleanProof decided" trace shows each step (extract_outcome, find_extra_tasks, check_conflicts, compare_expectations, suggest_next, classify_need, make_bundle).
 6. **Booked again?**: the visit record asks whether any home service was booked since (self-reported leading indicator).

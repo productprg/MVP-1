@@ -377,7 +377,9 @@ export function learn(visits, category, home = {}) {
   const rushCount = vs.filter((v) => v.record.flags?.rush).length;
   const lateCount = vs.filter((v) => v.record.flags?.late).length;
   const prefs = [...new Set(vs.flatMap((v) => v.record.flags?.prefs || []))];
-  return { visits: vs.length, keep, focus, scope, improving, damage, care, rushCount, lateCount, prefs, lastDate: vs.length ? vs[vs.length - 1].date : null };
+  const seenE = new Set();
+  const expect = [...vs].reverse().flatMap((v) => (v.record.better || []).map((e) => ({ ...e, date: v.date }))).filter((e) => !seenE.has(e.id) && seenE.add(e.id));
+  return { expect, visits: vs.length, keep, focus, scope, improving, damage, care, rushCount, lateCount, prefs, lastDate: vs.length ? vs[vs.length - 1].date : null };
 }
 
 // ---------------- next-visit brief ----------------
@@ -402,6 +404,7 @@ export function buildBrief(learned, category, extra = {}) {
   push("ask", "Which areas are included in this package, and is anything extra charged?", "Clear scope helps both sides");
   if (learned.rushCount) push("ask", "How long will the work take?", `You felt rushed in ${learned.rushCount} visit${learned.rushCount > 1 ? "s" : ""}`);
   if (extra.skip) push("skip", `Please skip: ${extra.skip}.`, "You told us");
+  for (const e of learned.expect || []) push("expect", e.ask, `You said last time: ${e.from}`);
   for (const p of learned.prefs.slice(0, 3)) push("pref", p.replace(/^./, (m) => m.toUpperCase()), "From your notes");
   const check = [...learned.focus, ...learned.improving].map((f) => f.label.toLowerCase());
   if (check.length) push("check", `Before you leave, can we look at the ${listJoin(check)} together?`, "So nothing is missed");
@@ -412,6 +415,7 @@ export const SECTIONS = [
   ["about", "About this visit"],
   ["care", "Please take care"],
   ["focus", "Please focus on"],
+  ["expect", "Set from your feedback"],
   ["keep", "Same as last time"],
   ["pref", "My preferences"],
   ["skip", "Not needed"],
@@ -493,7 +497,7 @@ export function makeBundle(learned, category) {
   const focus = [...learned.focus.map((f) => ({ label: f.label, why: { remains: "marks stayed last time", partly: "only partly done last time", damage: "damaged last time", missed: "not covered last time" }[f.lastOutcome] || "had a problem last time" })), ...learned.improving.map((f) => ({ label: f.label, why: "better last time, keep it up" }))];
   const addons = learned.scope.map((f) => ({ label: f.label, why: "not in your last package" }));
   const keep = learned.keep.map((f) => f.label);
-  return { category, label: cat.label, standard, focus, addons, keep, care: learned.care.map((c) => c.short || c.text), costsMore: addons.length > 0 };
+  return { category, label: cat.label, standard, focus, addons, keep, care: learned.care.map((c) => c.short || c.text), expect: (learned.expect || []).map((e) => e.ask), costsMore: addons.length > 0 };
 }
 
 // ---------------- need check (spec: classify_need before any paid suggestion) ----------------
@@ -537,4 +541,146 @@ export function compareExpectations(priorities = [], findings = [], labels = {})
     const f = findings.find((x) => x.area === id);
     return { id, label: f?.label || labels[id] || id, outcome: f ? f.outcome : "unsure", met: f?.outcome === "good" };
   });
+}
+
+// ---------------- My Home: rooms and materials ----------------
+// Each question can feed the care rules through `to` (path in the service-shaped home object).
+export const ROOMS = [
+  { id: "bathroom", label: "Bathroom", icon: "🛁", qs: [
+    { id: "floor", q: "Floor", opts: ["Ceramic or vitrified tile", "Anti-skid tile", "Marble", "Granite or other stone", "Not sure"], to: "bathroom.floor", cats: ["bathroom", "home"] },
+    { id: "walls", q: "Walls", opts: ["Shiny tiles", "Matt or rough tiles", "Paint", "Stone", "Not sure"], to: "bathroom.walls", cats: ["bathroom", "home"] },
+    { id: "taps", q: "Tap finish", opts: ["Shiny chrome", "Black, gold or coated", "Steel", "Not sure"], to: "bathroom.taps", cats: ["bathroom", "home"] },
+    { id: "hard_water", q: "White hard-water marks?", opts: ["Yes", "No", "Not sure"], to: "bathroom.hard_water", cats: ["bathroom", "home"] },
+    { id: "glass", q: "Glass shower partition?", opts: ["Yes", "No"], to: "bathroom.glass", cats: ["bathroom", "home"] },
+  ] },
+  { id: "kitchen", label: "Kitchen", icon: "🍳", qs: [
+    { id: "counter", q: "Countertop", opts: ["Granite", "Marble", "Quartz", "Steel", "Tile or laminate", "Not sure"], to: "kitchen.counter", cats: ["kitchen", "home"] },
+    { id: "cabinets", q: "Cabinet doors", opts: ["Laminate", "Glossy acrylic", "Wood or veneer", "Painted", "Not sure"], to: "kitchen.cabinets", cats: ["kitchen", "home"] },
+    { id: "sink", q: "Sink", opts: ["Steel", "Granite or quartz", "Ceramic"], cats: ["kitchen"] },
+    { id: "chimney", q: "Chimney?", opts: ["Yes", "No"], to: "kitchen.chimney", cats: ["kitchen", "home"] },
+    { id: "oil", q: "Oily cooking", opts: ["Daily", "Sometimes", "Rarely"], to: "kitchen.oil", cats: ["kitchen", "home"] },
+  ] },
+  { id: "living", label: "Living room", icon: "🛋️", qs: [
+    { id: "floor", q: "Floor", opts: ["Vitrified tile", "Marble", "Wood or laminate", "Kota or mosaic stone", "Mixed"], to: "home.floor", cats: ["home"] },
+    { id: "sofa_material", q: "Sofa material", opts: ["Fabric", "Velvet", "Leather", "Faux leather or rexine", "Suede", "No sofa"], to: "sofa.material", cats: ["sofa", "home"] },
+    { id: "sofa_colour", q: "Sofa colour", opts: ["Light", "Dark", "Mixed or patterned"], to: "sofa.colour", cats: ["sofa"] },
+    { id: "rug", q: "Rug or carpet", opts: ["Wool", "Synthetic", "Silk or hand-made", "No rug"], to: "carpet.material", cats: ["carpet", "home"] },
+    { id: "rug_colour", q: "Rug colour", opts: ["Light", "Dark", "Mixed or patterned"], to: "carpet.colour", cats: ["carpet"] },
+    { id: "furniture", q: "Furniture finish", opts: ["Polished wood", "Laminate", "Glass tops", "Metal", "Mixed"], to: "home.furniture", cats: ["home"] },
+  ] },
+  { id: "bedroom", label: "Bedroom", icon: "🛏️", qs: [
+    { id: "floor", q: "Floor", opts: ["Vitrified tile", "Marble", "Wood or laminate", "Carpet"], to: "home.bedfloor", cats: ["home"] },
+    { id: "mattress", q: "Mattress type", opts: ["Foam", "Spring", "Coir", "Not sure"], to: "mattress.type", cats: ["mattress"] },
+    { id: "mattress_stains", q: "Old stains on the mattress?", opts: ["Yes", "No"], to: "mattress.stains", cats: ["mattress"] },
+    { id: "wardrobe", q: "Wardrobe doors", opts: ["Laminate", "Wood", "Glossy", "Mirror"], to: "home.wardrobe", cats: ["home"] },
+  ] },
+  { id: "gym", label: "Gym", icon: "🏋️", qs: [
+    { id: "floor", q: "Floor", opts: ["Rubber mats", "Wood", "Tile", "No home gym"], to: "home.gymfloor", cats: ["home"] },
+    { id: "equipment", q: "Equipment", opts: ["Metal machines", "Padded benches", "Both", "None"], to: "home.gymgear", cats: ["home"] },
+    { id: "mirror", q: "Mirror wall?", opts: ["Yes", "No"], cats: ["home"] },
+  ] },
+  { id: "balcony", label: "Balcony", icon: "🪴", qs: [
+    { id: "floor", q: "Floor", opts: ["Tile", "Stone", "Wooden deck", "Cement"], to: "home.balconyfloor", cats: ["home"] },
+    { id: "plants", q: "Plants?", opts: ["Yes", "No"], to: "home.plants", cats: ["home"] },
+    { id: "railing", q: "Railing", opts: ["Iron", "Aluminium", "Glass"], to: "home.railing", cats: ["home"] },
+  ] },
+  { id: "household", label: "Household", icon: "👪", qs: [
+    { id: "kids", q: "Kids at home?", opts: ["Yes", "No"], to: "home.kids", cats: ["sofa", "mattress", "carpet", "home"] },
+    { id: "pets", q: "Pets at home?", opts: ["Yes", "No"], to: "home.pets", cats: ["sofa", "carpet", "home"] },
+    { id: "smell", q: "Sensitive to strong smells or dust?", opts: ["Yes", "No"], to: "home.smell", cats: ["bathroom", "kitchen", "sofa", "carpet", "mattress", "home"] },
+    { id: "fragile", q: "Fragile or costly items?", opts: ["Yes", "No"], to: "home.fragile", cats: ["home"] },
+  ] },
+];
+
+// rooms answers -> the service-shaped object the care rules read
+export function roomsToHome(rooms = {}) {
+  const h = { bathroom: {}, kitchen: {}, sofa: {}, carpet: {}, mattress: {}, home: {} };
+  for (const r of ROOMS) for (const q of r.qs) {
+    const v = rooms[r.id]?.[q.id];
+    if (!v || !q.to) continue;
+    const [a, b] = q.to.split(".");
+    h[a][b] = v;
+  }
+  if (!h.home.floor && h.home.bedfloor) h.home.floor = h.home.bedfloor;
+  const k = h.home.kids === "Yes", p = h.home.pets === "Yes";
+  if (h.home.kids || h.home.pets) h.sofa.kids_pets = k && p ? "Both" : k ? "Kids" : p ? "Pets" : "Neither";
+  if (h.home.smell) { h.bathroom.smell = h.home.smell; }
+  return h;
+}
+export const roomQuestionsFor = (cat) => ROOMS.map((r) => ({ ...r, qs: r.qs.filter((q) => q.cats.includes(cat)) })).filter((r) => r.qs.length);
+
+CARE.push(
+  { when: (h) => /Polished wood/.test(h.home?.furniture || ""), cat: ["home"], text: "The furniture is polished wood. Please use a dry or lightly damp cloth, no harsh sprays.", surface: "polished wood", short: "Polished wood: dry or damp cloth" },
+  { when: (h) => /Glass/.test(h.home?.furniture || ""), cat: ["home"], text: "Some tables have glass tops. Please use a soft cloth and handle with care.", surface: "glass tops", short: "Glass tops: soft cloth, care" },
+  { when: (h) => /Glossy|Mirror/.test(h.home?.wardrobe || ""), cat: ["home"], text: "The wardrobe doors are glossy or mirrored. Please use a soft cloth only.", surface: "wardrobe", short: "Glossy wardrobe: soft cloth" },
+  { when: (h) => /Wood/.test(h.home?.bedfloor || "") && !/Wood/.test(h.home?.floor || "x"), cat: ["home"], text: "The bedroom floor is wood or laminate. Please use very little water there.", surface: "bedroom floor", short: "Wooden bedroom floor: little water" },
+  { when: (h) => h.home?.gymfloor === "Rubber mats", cat: ["home"], text: "The gym has rubber mats. Please use mild soap and water, no solvents.", surface: "rubber mats", short: "Rubber gym mats: mild soap only" },
+  { when: (h) => /Padded|Both/.test(h.home?.gymgear || ""), cat: ["home"], text: "There are padded gym benches. Please wipe them gently; don't soak the padding.", surface: "gym benches", short: "Padded benches: gentle wipe" },
+  { when: (h) => h.home?.balconyfloor === "Wooden deck", cat: ["home"], text: "The balcony has a wooden deck. Please use little water and no acid cleaners.", surface: "wooden deck", short: "Wooden deck: little water" },
+  { when: (h) => h.home?.plants === "Yes", cat: ["home"], text: "There are plants on the balcony. Please don't spray cleaning products near them.", surface: "plants", short: "Plants: no spray nearby" },
+  { when: (h) => h.home?.railing === "Glass", cat: ["home"], text: "The balcony railing is glass. Please use a soft cloth on it.", surface: "glass railing", short: "Glass railing: soft cloth" },
+  { when: (h) => h.bathroom?.smell === "Yes", cat: ["bathroom", "kitchen", "sofa", "carpet", "mattress"], text: "Someone at home is sensitive to strong smells. Mild, low-smell products, please.", surface: "smell", short: "Sensitive to smells: mild products" },
+);
+
+// ---------------- "What could have been better?" ----------------
+export const BETTER = [
+  { id: "products", label: "Products", opts: [
+    ["strong_smell", "Strong smell", "Please use mild, low-smell products."],
+    ["residue", "Left residue or stickiness", "Please rinse or wipe off products fully at the end."],
+    ["wrong_surface", "Not right for my surface", "Please check each product is safe for my surfaces before use."],
+    ["too_few", "Brought too few products", "Please bring products for every task in the package."],
+  ] },
+  { id: "method", label: "Way of cleaning", opts: [
+    ["rushed", "Felt rushed", "Please take the full time the package needs. I'd like to know the expected time before you start."],
+    ["corners", "Missed corners and edges", "Please cover corners, edges and behind fittings."],
+    ["too_wet", "Used too much water", "Please use less water, especially on wood and electrics."],
+    ["harsh_scrub", "Used a harsh scrubber", "Please use soft sponges or cloths, no hard scrubbers."],
+    ["no_move", "Didn't move small items", "Please lift small items to clean under them, and put them back."],
+  ] },
+  { id: "damage", label: "Damage", opts: [
+    ["scratch", "Scratches", "Last time a surface got scratched. Please use only soft tools there."],
+    ["stain", "Stains or discolouring", "Last time something got discoloured. Please test products on a hidden spot first."],
+    ["broken", "Something broke", "Last time something broke. Please ask before moving fragile items."],
+    ["water", "Water damage", "Last time water caused damage. Please keep water away from wood and electrics."],
+  ] },
+  { id: "time", label: "Time", opts: [
+    ["late", "Arrived late", "Please let me know if you are running late."],
+    ["too_long", "Took too long", "Please tell me the expected time at the start."],
+    ["left_early", "Left early", "Please complete all tasks before leaving; let's check together."],
+  ] },
+  { id: "equipment", label: "Equipment", opts: [
+    ["ladder", "No ladder or stool", "Please bring a ladder or stool for high areas like the ceiling and exhaust fan."],
+    ["vacuum", "No vacuum or machine", "Please bring a vacuum or machine if the package uses one."],
+    ["old_cloths", "Old or dirty cloths", "Please bring clean cloths and mops."],
+  ] },
+  { id: "talk", label: "Communication", opts: [
+    ["scope", "Didn't explain what's included", "Please tell me what is included before starting."],
+    ["extra_money", "Asked for extra money", "Please tell me about any extra charge before doing the work, through the app."],
+    ["no_check", "Didn't check with me at the end", "Please walk me through the work at the end."],
+  ] },
+];
+const BETTER_INDEX = Object.fromEntries(BETTER.flatMap((g) => g.opts.map(([id, label, ask]) => [id, { group: g.id, groupLabel: g.label, label, ask }])));
+export const betterInfo = (id) => BETTER_INDEX[id];
+
+// Reads the picked options and the free text, and returns expectations for the next visit.
+export function analyseBetter(picked = [], text = "") {
+  const out = picked.filter((id) => BETTER_INDEX[id]).map((id) => ({ id, from: BETTER_INDEX[id].label, ask: BETTER_INDEX[id].ask, source: "option" }));
+  const have = new Set(picked);
+  for (const clause of splitClauses(text)) {
+    const r = readClause(clause), c = clause.toLowerCase();
+    const add = (id) => { if (!have.has(id)) { have.add(id); out.push({ id, from: `"${clause.replace(/[.!]+$/, "")}"`, ask: BETTER_INDEX[id].ask, source: "text" }); } };
+    if (r.smell || /smell|fumes|pungent/.test(c)) add("strong_smell");
+    if (r.rush) add("rushed");
+    if (/sticky|residue|film|patchy marks/.test(c)) add("residue");
+    if (/scratch/.test(c)) add("scratch");
+    if (/discolou?r|bleach|faded|stain(ed)? (my|the)/.test(c)) add("stain");
+    if (/broke|broken|crack/.test(c)) add("broken");
+    if (/ladder|stool|couldn'?t reach|could not reach|too high/.test(c)) add("ladder");
+    if (/too much water|soaked|wet floor|flooded/.test(c)) add("too_wet");
+    if (/scrubber|steel wool|sandpaper|wire brush/.test(c)) add("harsh_scrub");
+    if (/late|delay/.test(c)) add("late");
+    if (/extra (money|charge|cash)|asked for (money|cash)/.test(c)) add("extra_money");
+    if (/corner|edges?/.test(c)) add("corners");
+  }
+  return out;
 }

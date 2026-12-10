@@ -292,3 +292,49 @@ h1, h2 { letter-spacing: -.3px; }
 .done-banner.as-card .eyebrow { color: #b9a4ff; margin-bottom: 2px; }
 .done-banner .chev { font-size: 1.6rem; opacity: .7; }
 @media (max-width: 1100px) and (min-width: 861px) { .stage { gap: 24px; } .side { max-width: 300px; } }
+/* ===== three-panel stage ===== */
+.stage { display: grid; grid-template-columns: 300px 400px 300px; gap: 36px; justify-content: center; align-items: center; padding: 24px; min-height: 100vh; }
+.side { max-width: none; }
+.side.left { align-self: center; max-height: calc(100vh - 48px); overflow-y: auto; padding-right: 6px; }
+.side.left h4 { font-size: .78rem; text-transform: uppercase; letter-spacing: .6px; color: var(--purple); margin: 14px 0 6px; }
+.lead2 { font-size: .9rem; color: #333; }
+.feat { margin: 0; }
+.feat dt { font-weight: 700; font-size: .88rem; margin-top: 8px; }
+.feat dd { margin: 2px 0 0; font-size: .82rem; color: var(--muted); }
+.side.right { align-self: center; }
+.tap-card { background: var(--ink); color: #fff; border-radius: 12px; padding: 14px 16px; margin: 6px 0 12px; }
+.tap-card h3 { color: #fff; font-size: 1.02rem; margin: 0 0 8px; }
+.tap-card ol { margin: 0; padding-left: 18px; font-size: .88rem; }
+.tap-card li { margin-bottom: 6px; }
+.tap-card b { color: #c9b8ff; }
+.tour { list-style: none; padding: 0; margin: 0 0 14px; font-size: .8rem; counter-reset: t; }
+.tour li { counter-increment: t; padding: 3px 0 3px 26px; position: relative; color: var(--muted); }
+.tour li::before { content: counter(t); position: absolute; left: 0; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #e4e4e4; font-size: .66rem; font-weight: 700; display: grid; place-items: center; color: #555; }
+.tour li.done { color: #9a9a9a; text-decoration: line-through; }
+.tour li.done::before { content: "✓"; background: #cfe9dc; color: var(--green); }
+.tour li.on { color: var(--ink); font-weight: 700; }
+.tour li.on::before { background: var(--purple); color: #fff; }
+.tour-target { position: relative; z-index: 2; box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--purple) !important; animation: tourPulse 1.6s ease-in-out infinite; border-radius: 10px; }
+@keyframes tourPulse { 0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(110,66,229,.95); } 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 11px rgba(110,66,229,.25); } }
+@media (prefers-reduced-motion: reduce) { .tour-target { animation: none; } }
+@media (max-width: 1180px) { .stage { grid-template-columns: 400px 300px; } .side.left { display: none; } }
+@media (max-width: 860px) { .stage { display: block; padding: 0; } .side.right { display: none; } }
+/* My home + booking */
+.room-tabs { margin-bottom: 12px; }
+.room-view .rv { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #f0f0f0; font-size: .88rem; }
+.room-view .rv span { color: var(--muted); }
+.room-view .rv b { text-align: right; font-weight: 600; }
+.fit-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.fit-room { border-top: 1px solid #f0f0f0; margin-top: 12px; padding-top: 10px; }
+.switch-ui { position: relative; width: 46px; height: 26px; flex: none; }
+.switch-ui input { opacity: 0; width: 0; height: 0; }
+.switch-ui span { position: absolute; inset: 0; background: #ccc; border-radius: 99px; transition: .2s; cursor: pointer; }
+.switch-ui span::before { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+.switch-ui input:checked + span { background: var(--purple); }
+.switch-ui input:checked + span::before { transform: translateX(20px); }
+.switch-ui input:focus-visible + span { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.avatar { background: var(--purple) !important; color: #fff; font-weight: 800; }
+.better .grp .cnt { background: var(--purple); color: #fff; border-radius: 99px; padding: 0 6px; font-size: .7rem; margin-left: 4px; }
+.better .grp[aria-pressed=true] { background: var(--purple-l); color: var(--ink); border-color: var(--purple); }
+.sub-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 10px; background: var(--soft); border-radius: 10px; }
+input[type=checkbox] { accent-color: var(--purple); }
