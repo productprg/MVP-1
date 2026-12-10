@@ -82,7 +82,7 @@ const GUIDE = {
 // Guided tour: what to tap next on each screen, and which element to highlight in the phone.
 const TOUR = [
   ["done", "Mark what was covered", (st) => ["Untick anything that was not done (try <b>Mirror</b>). Type missed items under <b>Others</b>.", "Optional: open <b>What could have been better?</b> and pick, for example, Products → Strong smell.", "Tap <b>Next</b>."], () => "#next1"],
-  ["next", "Pick the next booking date", () => ["Read <b>What we understood</b>. Answer the orange question if one shows.", "Pick <b>30, 45 or 60 days</b>. The suggested one is highlighted.", "Tap <b>Next</b>."], () => "#n3"],
+  ["next", "Pick the next booking date", () => { const sn = (lastTrace || []).find((t) => t[0] === "suggest_next"); return ["Read <b>What we understood</b>. Answer the orange question if one shows.", `Pick <b>30, 45 or 60 days</b>. The suggested one is highlighted.${sn ? `<span class="why-date"><b>Why ${esc(sn[1])}:</b> ${esc(sn[2] || "")}<br>How CleanProof decides: 3 or more tasks not covered (or 30% of them) → 30 days. Some not covered → 45 days. Everything covered → 60 days.</span>` : ""}`, "Tap <b>Next</b>."]; }, () => "#n3"],
   ["rate", "Rate the covered work", () => ["Tap the <b>stars</b> and any tags.", "Tap <b>Submit</b>."], () => (S.bookings.some((b) => b.visit?.rating?.stars && !b.visit.submitted) ? "#sub" : ".starpick")],
   ["record_fresh", "See your record", () => ["Your next visit is now personalised.", "Tap <b>Account</b> at the bottom to add your details and your home."], () => '[data-tab="account"]'],
   ["account_profile", "Add your details", () => ["Fill in name, number and address (made-up is fine).", "Tap <b>Save details</b>, then tap <b>My home</b> at the top."], () => (Object.keys(S.profile).some((k) => S.profile[k]) && !ui.profEdit ? '[data-acct="home"]' : "#psave")],
@@ -118,7 +118,7 @@ function renderGuide() {
   el.innerHTML = `<span class="eyebrow">How to use it${ti >= 0 ? ` · step ${ti + 1} of ${TOUR.length}` : ""}</span>
     <div class="tap-card"><h3>${title}</h3><ol>${taps.map((t) => `<li>${t}</li>`).join("")}</ol></div>
     ${g ? `<div class="guide-card"><span class="eyebrow">What this screen does</span><p>${g[2]}</p><p class="why"><b>Why it's here:</b> ${g[3]}</p></div>` : ""}
-    ${lastTrace ? traceHTML(lastTrace) : ""}
+    ${lastTrace ? traceHTML(key === "next" ? lastTrace.filter((t) => t[0] !== "suggest_next") : lastTrace) : ""}
     <ol class="tour">${TOUR.map((t, k) => `<li class="${k === ti ? "on" : k < ti ? "done" : ""}">${t[1]}</li>`).join("")}</ol>`;
   $$(".tour-target").forEach((e) => e.classList.remove("tour-target"));
   if (target && matchMedia("(min-width: 861px)").matches) { const t = $(target); if (t) t.classList.add("tour-target"); }
