@@ -6,12 +6,12 @@ const KEY = "cleanproof.v2";
 const ICON = { bathroom: "🛁", kitchen: "🍳", home: "🏠", sofa: "🛋️", carpet: "🧶", mattress: "🛏️" };
 const NAME = { bathroom: "Bathroom cleaning", kitchen: "Kitchen cleaning", home: "Full home cleaning", sofa: "Sofa cleaning", carpet: "Carpet cleaning", mattress: "Mattress cleaning" };
 const ORDER = ["bathroom", "kitchen", "home", "sofa", "carpet", "mattress"];
-const blank = () => ({ rooms: {}, profile: {}, notes: {}, bookings: [], consent: null, sample: false });
+const blank = () => ({ rooms: {}, profile: {}, notes: {}, bookings: [], consent: null, sample: false, hide: {} });
 let S = load();
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); return v && Array.isArray(v.bookings) ? { ...blank(), ...v, rooms: v.rooms || {}, profile: v.profile || {}, notes: v.notes || {} } : blank(); } catch { return blank(); } }
 function save() { if (S.consent !== true) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Phone storage is full. Remove a photo."); } }
 
-const ui = { tab: "home", stack: [], bookSeg: "upcoming", acct: "profile", acctCat: "bathroom", room: "bathroom", edit: {}, profEdit: false, betterOpen: null, useAI: false };
+const ui = { tab: "home", stack: [], bookSeg: "upcoming", acct: "profile", acctCat: "bathroom", room: "bathroom", edit: {}, profEdit: false, worksEdit: false, betterOpen: null, useAI: false };
 
 // ================= helpers =================
 const $ = (s, r = document) => r.querySelector(s);
@@ -31,7 +31,14 @@ const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
 
 // visits = completed bookings with feedback; the learning engine reads these
 const visits = () => S.bookings.filter((b) => b.status === "done" && b.visit?.submitted && b.visit?.record).map((b) => ({ category: b.category, date: b.date, record: b.visit.record }));
-const learned = (cat) => learn(visits(), cat, roomsToHome(S.rooms));
+const lkey = (x) => x.short || x.text || x.label;
+const learned = (cat) => {
+  const L = learn(visits(), cat, roomsToHome(S.rooms)); const h = (S.hide || {})[cat] || [];
+  if (h.length) for (const k of ["keep", "focus", "improving", "care", "scope"]) if (Array.isArray(L[k])) L[k] = L[k].filter((x) => !h.includes(k + "|" + lkey(x)));
+  return L;
+};
+const PEN = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`;
+const penBtn = (attr, label) => `<button class="pen" ${attr} aria-label="${label}" title="${label}">${PEN}<span>Edit</span></button>`;
 const lastDone = (cat) => S.bookings.filter((b) => b.category === cat && b.status === "done" && b.visit?.submitted).sort((a, b) => b.date.localeCompare(a.date))[0];
 
 // ================= navigation =================
@@ -68,9 +75,9 @@ const GUIDE = {
   bookings: ["", "Bookings", "Completed services waiting for feedback show at the top. Tap one to open the checklist again. Upcoming bookings have notes for the professional, and past ones show their record.", "Feedback stays one tap away until it is given, so the next booking can be personalised."],
   brief: ["4", "Notes for the professional", "An editable list built from home details and past visits: care notes, focus tasks, what to keep, and questions about the package. The customer can show it on their phone.", "Each professional starts with context instead of starting blind. The customer chooses what to share, and nothing is sent anywhere."],
   addPast: ["", "Add a past cleaning", "Record a real cleaning you had earlier, to test the flow on your own experience.", "Lets testers use a real task, as Part 6 asks."],
-  account_profile: ["", "Profile", "Your name, number and address, plus your data controls and a sample home. Everything stays on this phone.", "A real app needs who and where. Here it also shows that nothing leaves the device."],
-  account_home: ["", "My home", "Room tabs: Bathroom, Kitchen, Living room, Bedroom, Gym, Balcony and Household. Each asks what the surfaces and furniture are made of. Tap answers, then Done; Edit to change.", "The company knows before the visit what products to carry, which scrubbers are safe and how to handle the furniture. The professional is aware of it too."],
-  account: ["", "Account", "Home details, what CleanProof has learned (keep, focus, care, outside package), your data controls, and About with the evidence and the AI test results.", "Everything stays on this phone, and the customer can see, change or delete it."],
+  account_profile: ["", "Profile", "Your name, number and address, plus your data controls and a sample home. Tap Save; tap the pencil to edit. Everything stays on this phone.", "A real app needs who and where. Here it also shows that nothing leaves the device."],
+  account_home: ["", "My home", "Room tabs: Bathroom, Kitchen, Living room, Bedroom, Gym, Balcony and Household. Each asks what the surfaces and furniture are made of. Tap answers, then Save; tap the pencil to change.", "The company knows before the visit what products to carry, which scrubbers are safe and how to handle the furniture. The professional is aware of it too."],
+  account: ["", "Account", "Your details, your home room by room, and what CleanProof has learned (keep, focus, care, outside package). Every section has a pencil to edit.", "Everything stays on this phone, and the customer can see, change or delete it."],
 };
 // Guided tour: what to tap next on each screen, and which element to highlight in the phone.
 const TOUR = [
@@ -79,7 +86,7 @@ const TOUR = [
   ["rate", "Rate the covered work", () => ["Tap the <b>stars</b> and any tags.", "Tap <b>Submit</b>."], () => (S.bookings.some((b) => b.visit?.rating?.stars && !b.visit.submitted) ? "#sub" : ".starpick")],
   ["record_fresh", "See your record", () => ["Your next visit is now personalised.", "Tap <b>Account</b> at the bottom to add your details and your home."], () => '[data-tab="account"]'],
   ["account_profile", "Add your details", () => ["Fill in name, number and address (made-up is fine).", "Tap <b>Save details</b>, then tap <b>My home</b> at the top."], () => (Object.keys(S.profile).some((k) => S.profile[k]) && !ui.profEdit ? '[data-acct="home"]' : "#psave")],
-  ["account_home", "Describe your home", () => ["Pick a room tab (Bathroom, Kitchen, Living room…).", "Tap your answers, then <b>Done</b>. Use <b>Edit</b> later to change them.", "Then tap <b>Home</b> at the bottom to book."], () => (ui.edit[ui.room] || !Object.keys(S.rooms[ui.room] || {}).length ? "[data-rdone]" : '[data-tab="home"]')],
+  ["account_home", "Describe your home", () => ["Pick a room tab (Bathroom, Kitchen, Living room…).", "Tap your answers, then <b>Save</b>. Tap the pencil later to change them.", "Then tap <b>Home</b> at the bottom to book."], () => (ui.edit[ui.room] || !Object.keys(S.rooms[ui.room] || {}).length ? "[data-rdone]" : '[data-tab="home"]')],
   ["home", "Make a new booking", () => ["Tap <b>Bathroom</b> (or the <b>Personalised for you</b> card)."], () => '.tile[data-svc="bathroom"]'],
   ["need", "Say why you're back", () => ["Tap <b>Regular clean is due</b> (or type a reason).", "Tap <b>Continue</b>. Try \"Only last visit's leftover\" too: it sends you to Help instead of a paid booking."], () => (top()?.choice || top()?.text ? "#go" : '[data-need="due"]')],
   ["service", "Choose Regular or Personalised", () => ["Compare the two. Personalised shows missed tasks, your feedback and care notes.", "Tap <b>Choose personalised</b>."], () => '[data-pick="personal"]'],
@@ -91,8 +98,7 @@ const TOUR_EXTRA = {
   help: ["No booking needed", ["Read the message, copy the list if you want.", "Tap <b>Done</b>, or <b>See packages anyway</b>."], "#hm"],
   record: ["Visit record", ["Answer <b>Have you booked again?</b>.", "Tap <b>See my bundle</b> to see the personalised plan."], "[data-fu]"],
   addPast: ["Add a past cleaning", ["Pick the service and date, tap <b>Next</b>."], "#go"],
-  account_works: ["What works", ["See what CleanProof learned per service: keep, focus, care, outside package."], null],
-  account_about: ["About", ["The evidence behind CleanProof, how the AI works and its test results."], null],
+  account_works: ["What works", ["See what CleanProof learned per service: keep, focus, care, outside package.", "Tap the pencil to remove anything that is wrong, then Save."], null],
 };
 function guideKey() {
   const s = top();
@@ -128,10 +134,9 @@ function roomBlock(room, qs) {
   const ans = S.rooms[room.id] || {};
   const answered = qs.filter((q) => ans[q.id]);
   const editing = ui.edit[room.id] ?? answered.length === 0;
-  if (!editing) return `<div class="room-view">${qs.map((q) => `<div class="rv"><span>${q.q}</span><b>${ans[q.id] ? esc(ans[q.id]) : `<span class="muted">Not answered</span>`}</b></div>`).join("")}
-    <button class="btn alt block" data-redit="${room.id}" style="margin-top:8px">Edit ${room.label.toLowerCase()}</button></div>`;
+  if (!editing) return `<div class="card-head"><h3>${room.icon || ""} ${room.label}</h3>${penBtn(`data-redit="${room.id}"`, `Edit ${room.label.toLowerCase()}`)}</div><div class="room-view">${qs.map((q) => `<div class="rv"><span>${q.q}</span><b>${ans[q.id] ? esc(ans[q.id]) : `<span class="muted">Not answered</span>`}</b></div>`).join("")}</div>`;
   return `${qs.map((q) => `<div class="q"><span class="lab">${q.q}</span><div class="chips">${q.opts.map((o) => `<button class="chip" data-rq="${room.id}|${q.id}" data-o="${esc(o)}" aria-pressed="${ans[q.id] === o}">${o}</button>`).join("")}</div></div>`).join("")}
-    <button class="btn violet block" data-rdone="${room.id}">Done</button>`;
+    <button class="btn violet block" data-rdone="${room.id}">Save</button>`;
 }
 function bindRooms(v) {
   $$("[data-rq]", v).forEach((x) => (x.onclick = () => { const [r, q] = x.dataset.rq.split("|"); const a = (S.rooms[r] ||= {}); a[q] = a[q] === x.dataset.o ? undefined : x.dataset.o; if (!a[q]) delete a[q]; ui.edit[r] = true; save(); keepScroll(); }));
@@ -148,8 +153,8 @@ function tabHome(v) {
   setTitle("CleanProof");
   const fy = ORDER.map((c) => ({ c, L: learned(c), last: lastDone(c) })).filter((x) => x.L.visits && x.last);
   v.innerHTML = `${consentBox()}
-  <div class="hero"><h1>Every clean makes the next one better</h1><p>Tell us what was covered. Your next visit is planned around your home.</p></div>
-  ${pending().length ? `<div class="sec-title">Waiting for you</div>${pending().map(pendingCard).join("")}` : ""}
+  ${pending().length ? pending().map((b) => `<button class="hero hero-fb" data-fb="${b.id}"><span class="eyebrow">✓ Service completed · feedback pending</span><h1>${NAME[b.category]} · ${fmt(b.date)}</h1><p>Tell us what was covered. Your next visit is planned around your home.</p><span class="hero-cta">Give feedback ›</span></button>`).join("")
+    : `<div class="hero"><h1>Every clean makes the next one better</h1><p>Tell us what was covered. Your next visit is planned around your home.</p></div>`}
   ${fy.length ? `<div class="sec-title">Personalised for you</div><div class="foryou">${fy.map(({ c, L, last }) => {
     const due = last.visit.next?.date; const n = L.focus.length + L.improving.length; const a = L.scope.length;
     return `<button class="fy" data-svc="${c}"><span class="tagp">Service bundle for you</span><b>${ICON[c]} ${NAME[c]}</b>
@@ -528,7 +533,7 @@ function screenBrief(v, s) {
 }
 
 // ================= ACCOUNT =================
-const ACCT = [["profile", "Profile"], ["home", "My home"], ["works", "What works"], ["about", "About"]];
+const ACCT = [["profile", "Profile"], ["home", "My home"], ["works", "What works"]];
 const PROFILE = [["name", "Full name", "text", "e.g. Asha Rao"], ["phone", "Mobile number", "tel", "10-digit number"], ["flat", "House / flat no.", "text", "e.g. B-402"], ["area", "Area and street", "text", "e.g. HSR Layout, 27th Main"], ["city", "City", "text", "e.g. Bengaluru"], ["pin", "PIN code", "text", "6 digits"]];
 function tabAccount(v) {
   setTitle("Account");
@@ -540,8 +545,8 @@ function tabAccount(v) {
     body = editing ? `<div class="card"><h2>Your details</h2><p class="small">Kept only on this phone. Use made-up details for testing.</p>
         ${PROFILE.map(([k, l, t, ph]) => `<div class="q"><label class="lab" for="p_${k}">${l}</label><input type="${t === "tel" ? "tel" : "text"}" id="p_${k}" data-pf="${k}" maxlength="80" placeholder="${ph}" value="${esc(P[k] || "")}"></div>`).join("")}
         <button class="btn violet block" id="psave">Save details</button></div>`
-      : `<div class="card"><div class="bk"><span class="ic avatar">${esc((P.name || "?").trim()[0] || "?").toUpperCase()}</span><div class="info"><b>${esc(P.name || "No name")}</b><span class="small">${esc(P.phone || "")}</span></div></div>
-        <p class="small" style="margin:10px 0">${esc([P.flat, P.area, P.city, P.pin].filter(Boolean).join(", ") || "No address")}</p><button class="btn alt block" id="pedit">Edit details</button></div>`;
+      : `<div class="card"><div class="card-head"><h2>Your details</h2>${penBtn('id="pedit"', "Edit details")}</div><div class="bk"><span class="ic avatar">${esc((P.name || "?").trim()[0] || "?").toUpperCase()}</span><div class="info"><b>${esc(P.name || "No name")}</b><span class="small">${esc(P.phone || "")}</span></div></div>
+        <p class="small" style="margin:10px 0">${esc([P.flat, P.area, P.city, P.pin].filter(Boolean).join(", ") || "No address")}</p></div>`;
     body += `<div class="card"><h2>Your data</h2><p class="small">${S.bookings.length} booking${S.bookings.length === 1 ? "" : "s"}. Keeping records: <b>${S.consent === true ? "on" : S.consent === false ? "only for now" : "not chosen"}</b>.</p>
       <div class="row">${S.consent !== true ? `<button class="btn teal" id="keep">Keep records</button>` : ""}<button class="btn alt" id="exp">Download</button><label class="btn alt" style="text-align:center;cursor:pointer">Load<input type="file" id="imp" accept="application/json" hidden></label></div>
       <button class="btn rose block" id="wipe" style="margin-top:10px">Delete everything</button></div>
@@ -553,33 +558,30 @@ function tabAccount(v) {
       <div class="chips room-tabs">${ROOMS.map((x) => `<button class="chip" data-room="${x.id}" aria-pressed="${x.id === r.id}">${x.icon} ${x.label}${done(x) ? " ✓" : ""}</button>`).join("")}</div>
       <div class="card">${roomBlock(r, r.qs)}</div>`;
   } else if (sub === "works") {
-    const c = ui.acctCat, L = learned(c);
-    const li = (a, fn) => a.length ? `<ul>${a.map(fn).join("")}</ul>` : `<p class="empty">Nothing yet.</p>`;
-    body = `${catChips(c)}<p class="small">Learned from ${L.visits} visit${L.visits === 1 ? "" : "s"}.</p>
-      <div class="box keep"><h3>Keep doing</h3>${li(L.keep, (f) => `<li><b>${esc(f.label)}</b> · covered ${f.goods} of ${f.total}</li>`)}</div>
-      <div class="box focus"><h3>Needs focus</h3>${li([...L.focus, ...L.improving], (f) => `<li><b>${esc(f.label)}</b> · ${L.improving.includes(f) ? "better last time" : OUTCOME_LABEL[f.lastOutcome].toLowerCase()}${f.issues > 1 ? `, ${f.issues} of ${f.total} visits` : ""}</li>`)}</div>
-      <div class="box care"><h3>Take care</h3>${li(L.care, (x) => `<li>${esc(x.short || x.text)}</li>`)}</div>
-      <div class="box scope"><h3>Not in package</h3>${li(L.scope, (f) => `<li>${esc(f.label)}</li>`)}</div>`;
+    const c = ui.acctCat, L = learned(c), ed = ui.worksEdit;
+    const li = (k, a, txt) => a.length ? `<ul>${a.map((f) => `<li>${txt(f)}${ed ? ` <button class="x rm" data-hide="${esc(k + "|" + lkey(f))}" aria-label="Remove">✕</button>` : ""}</li>`).join("")}</ul>` : `<p class="empty">Nothing yet.</p>`;
+    const hidden = (S.hide?.[c] || []).length;
+    body = `${catChips(c)}<div class="card-head"><p class="small" style="margin:0">Learned from ${L.visits} visit${L.visits === 1 ? "" : "s"}.${ed ? " Tap ✕ to remove anything that is wrong." : ""}</p>${ed ? "" : penBtn('id="wedit"', "Edit what works")}</div>
+      <div class="box keep"><h3>Keep doing</h3>${li("keep", L.keep, (f) => `<b>${esc(f.label)}</b> · covered ${f.goods} of ${f.total}`)}</div>
+      <div class="box focus"><h3>Needs focus</h3>${ed ? (L.focus.length || L.improving.length ? li("focus", L.focus, (f) => `<b>${esc(f.label)}</b>`).replace(/<p class="empty">.*?<\/p>/, "") + li("improving", L.improving, (f) => `<b>${esc(f.label)}</b> · better last time`).replace(/<p class="empty">.*?<\/p>/, "") : `<p class="empty">Nothing yet.</p>`) : li("focus", [...L.focus, ...L.improving], (f) => `<b>${esc(f.label)}</b> · ${L.improving.includes(f) ? "better last time" : OUTCOME_LABEL[f.lastOutcome].toLowerCase()}${f.issues > 1 ? `, ${f.issues} of ${f.total} visits` : ""}`)}</div>
+      <div class="box care"><h3>Take care</h3>${li("care", L.care, (x) => esc(x.short || x.text))}</div>
+      <div class="box scope"><h3>Not in package</h3>${li("scope", L.scope, (f) => esc(f.label))}</div>
+      ${ed ? `${hidden ? `<button class="btn alt block" id="wreset" style="margin-bottom:8px">Bring back ${hidden} removed item${hidden > 1 ? "s" : ""}</button>` : ""}<button class="btn violet block" id="wsave">Save</button>` : ""}`;
   } else if (sub === "data") {
     body = `<div class="card"><h2>On this phone</h2><p class="small">${S.bookings.length} booking${S.bookings.length === 1 ? "" : "s"}. Keeping records: <b>${S.consent === true ? "on" : S.consent === false ? "only for now" : "not chosen"}</b>.</p>
       <div class="row">${S.consent !== true ? `<button class="btn teal" id="keep">Keep records</button>` : ""}<button class="btn alt" id="exp">Download</button><label class="btn alt" style="text-align:center;cursor:pointer">Load<input type="file" id="imp" accept="application/json" hidden></label></div>
       <button class="btn rose block" id="wipe" style="margin-top:10px">Delete everything</button></div>
       <div class="card"><h2>Sample home</h2><p class="small">A made-up home with past cleanings, to see how CleanProof learns. It replaces what is on this phone.</p><button class="btn amber block" id="sample">Load sample home</button></div>`;
-  } else {
-    const a = aiStatus();
-    body = `<div class="grid2"><div class="stat s1"><b>124</b><span>cleaning posts analysed</span></div><div class="stat s2"><b>33%</b><span>uneven or unfinished work</span></div><div class="stat s3"><b>16</b><span>surface damage stories</span></div><div class="stat s4"><b>29</b><span>happy posts: keep what works</span></div></div>
-      <div class="card"><h3>Why CleanProof</h3><p class="small">Uneven work is the top cleaning complaint, and damage stories are about surfaces: acid on marble, scratched taps, wet wooden floors. Nothing carries from one visit to the next, so each professional starts blind. Public posts lean negative, so these are signals, not rates. Source: <a href="https://gangulapallavi.github.io/UC-Discovery-Engine-NL/" target="_blank" rel="noopener">UC Discovery Engine</a>.</p></div>
-      <div class="card"><h3>How the AI works</h3><p class="small">Rules read your notes in English or Hinglish, find tasks that were not covered, spot damage and package words, and ask you when your ticks and notes disagree. An optional AI model (DeBERTa-v3 xsmall, about 40 MB) runs inside your browser for sentences the rules are unsure about. Across visits, CleanProof counts what was covered for each task, and uses that to build your bundle, next date and notes.</p>
-      <p class="small">AI model: <b>${{ off: "not loaded", loading: `downloading ${a.pct}%`, ready: "ready", error: "could not load" }[a.state]}</b> ${a.state === "off" || a.state === "error" ? `<button class="x" id="loadAI2" style="color:var(--violet)">Load it</button>` : ""}</p></div>
-      <div class="card"><h3>Does the AI choose right?</h3><div id="scen" class="small">Loading test results…</div></div>
-      <div class="card"><h3>What it does not do</h3><ul class="list small"><li>Book, message anyone, or touch any account</li><li>Change prices, give discounts or free redos (for an unfinished job, use Help in the app)</li><li>Track or score professionals: the rating only asks about covered work, and notes are about your home</li><li>Suggest chemicals or read photos</li><li>Fix late arrivals or cancellations</li></ul></div>
-      <p class="small">Independent concept prototype for a product case study. Not made by, or linked to, Urban Company.</p>`;
   }
   v.innerHTML = `${consentBox()}<div class="seg">${ACCT.map(([id, t]) => `<button data-acct="${id}" aria-pressed="${sub === id}">${t}</button>`).join("")}</div>${body}`;
   bindConsent(v);
   $$("[data-acct]", v).forEach((x) => (x.onclick = () => { ui.acct = x.dataset.acct; render(); }));
   $$("[data-ac]", v).forEach((x) => (x.onclick = () => { ui.acctCat = x.dataset.ac; render(); }));
   $$("[data-room]", v).forEach((x) => (x.onclick = () => { ui.room = x.dataset.room; render(); }));
+  $("#wedit") && ($("#wedit").onclick = () => { ui.worksEdit = true; keepScroll(); });
+  $("#wsave") && ($("#wsave").onclick = () => { ui.worksEdit = false; save(); toast("Saved. Your next bundle uses this."); keepScroll(); });
+  $("#wreset") && ($("#wreset").onclick = () => { delete (S.hide ||= {})[ui.acctCat]; save(); keepScroll(); });
+  $$("[data-hide]", v).forEach((x) => (x.onclick = () => { const h = ((S.hide ||= {})[ui.acctCat] ||= []); h.push(x.dataset.hide); save(); keepScroll(); }));
   bindRooms(v);
   $("#psave") && ($("#psave").onclick = () => { $$("[data-pf]", v).forEach((i) => (S.profile[i.dataset.pf] = i.value.trim())); if (S.profile.phone && !/^\+?\d[\d\s-]{7,14}$/.test(S.profile.phone)) return toast("Please check the mobile number."); ui.profEdit = false; save(); toast("Details saved."); render(); });
   $("#pedit") && ($("#pedit").onclick = () => { ui.profEdit = true; render(); });
@@ -588,10 +590,8 @@ function tabAccount(v) {
   $("#imp") && ($("#imp").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(d.bookings)) throw 0; S = { ...blank(), ...d }; save(); toast("Loaded."); render(); } catch { toast("That file is not CleanProof data."); } });
   $("#wipe") && ($("#wipe").onclick = (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Tap again to delete everything"; return; } localStorage.removeItem(KEY); S = blank(); ui.stack = []; toast("Everything deleted."); render(); });
   $("#sample") && ($("#sample").onclick = () => loadSample());
-  $("#scen") && fetch("tests/results.json").then((r) => r.json()).then((d) => { const t = d.by_tool; $("#scen").innerHTML = `<p style="margin:0 0 6px"><b>${d.passed} of ${d.total}</b> test scenarios routed correctly (target 90%).</p><ul class="list">${Object.entries(t).map(([k, x]) => `<li><code>${k}</code> ${x.passed}/${x.total}</li>`).join("")}</ul><p style="margin:6px 0 0">The 20 scenarios were written by the builder, not by customers, and the first run scored 18/20 before two rule gaps were fixed. A blind set from real users is the next step. <a href="https://github.com/gangulapallavi/MVP-1/blob/main/tests/scenarios.json" target="_blank" rel="noopener">See the scenarios</a>.</p>`; }).catch(() => ($("#scen").textContent = "Results not available."));
-  $("#loadAI2") && ($("#loadAI2").onclick = () => { ui.useAI = true; loadAI().catch(() => {}); render(); });
 }
-onAI(() => { const s = top(); if ((!s && ui.tab === "account" && ui.acct === "about") || (s?.name === "feedback" && s.step === 3)) keepScroll(); });
+onAI(() => { const s = top(); if ((s?.name === "feedback" && s.step === 3)) keepScroll(); });
 
 // ================= sample home (made up, and labelled so) =================
 function loadSample() {
