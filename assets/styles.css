@@ -356,3 +356,14 @@ input[type=checkbox] { accent-color: var(--purple); }
 .pen { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #e3e3e3; background: #fff; color: var(--purple); border-radius: 999px; padding: 5px 10px; font-size: .8rem; font-weight: 600; flex: none; }
 .pen:hover { background: #f4f0ff; }
 .rm { color: var(--rose); margin-left: 4px; }
+/* round 8: covered checklist as adjacent boxes */
+.cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.cgrid .crow { border: 1.5px solid #e3e3e3; border-radius: 12px; padding: 10px; background: #fff; border-bottom: 1.5px solid #e3e3e3; transition: border-color .15s, background .15s; }
+.cgrid .crow:last-child { border-bottom: 1.5px solid #e3e3e3; }
+.cgrid .crow:has(input:checked) { border-color: var(--purple); background: #f6f2ff; }
+.cgrid .crow.off { border-color: #f3c1cb; background: #fff7f8; }
+.cgrid .crow label { align-items: flex-start; gap: 8px; font-size: .9rem; line-height: 1.25; }
+.cgrid .crow input[type=checkbox] { width: 18px; height: 18px; margin: 0; }
+.cgrid .mini-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+.cgrid .mini { font-size: .72rem; padding: 4px 8px; }
+.cgrid .mini-row { padding-left: 26px; } .cgrid { align-items: start; }
