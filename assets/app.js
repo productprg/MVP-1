@@ -53,7 +53,7 @@ function render() {
   $("#sampleBadge").hidden = !S.sample;
   $("#dotB").hidden = !pending().length;
   $("#back").hidden = !ui.stack.length;
-  const v = $("#view"), s = top();
+  const v = $("#view"), s = top(); lastTrace = null;
   const screens = { need: screenNeed, help: screenHelp, service: screenService, book: screenBook, feedback: screenFeedback, brief: screenBrief, record: screenRecord, addPast: screenAddPast };
   if (s) screens[s.name](v, s);
   else ({ home: tabHome, bookings: tabBookings, account: tabAccount })[ui.tab](v);
@@ -118,6 +118,7 @@ function renderGuide() {
   el.innerHTML = `<span class="eyebrow">How to use it${ti >= 0 ? ` · step ${ti + 1} of ${TOUR.length}` : ""}</span>
     <div class="tap-card"><h3>${title}</h3><ol>${taps.map((t) => `<li>${t}</li>`).join("")}</ol></div>
     ${g ? `<div class="guide-card"><span class="eyebrow">What this screen does</span><p>${g[2]}</p><p class="why"><b>Why it's here:</b> ${g[3]}</p></div>` : ""}
+    ${lastTrace ? traceHTML(lastTrace) : ""}
     <ol class="tour">${TOUR.map((t, k) => `<li class="${k === ti ? "on" : k < ti ? "done" : ""}">${t[1]}</li>`).join("")}</ol>`;
   $$(".tour-target").forEach((e) => e.classList.remove("tour-target"));
   if (target && matchMedia("(min-width: 861px)").matches) { const t = $(target); if (t) t.classList.add("tour-target"); }
@@ -209,9 +210,10 @@ function screenHelp(v, s) {
   $("#hm").onclick = () => { ui.stack = []; ui.tab = "home"; render(); };
   $("#anyway") && ($("#anyway").onclick = () => { ui.stack.pop(); push("service", { cat: c }); });
 }
-function traceBox(steps) {
-  return `<details class="trace"><summary>How CleanProof decided</summary><ol>${steps.map(([tool, what, out]) => `<li><code>${tool}</code> ${esc(what)}${out ? ` <span class="small">· ${esc(out)}</span>` : ""}</li>`).join("")}</ol></details>`;
-}
+// The AI trace is shown in the right-hand panel, not inside the phone.
+let lastTrace = null;
+function traceBox(steps) { lastTrace = steps; return ""; }
+const traceHTML = (steps) => `<div class="guide-card trace-side"><span class="eyebrow">How CleanProof decided</span><ol>${steps.map(([tool, what, out]) => `<li><code>${tool}</code> ${esc(what)}${out ? ` <span class="small">· ${esc(out)}</span>` : ""}</li>`).join("")}</ol></div>`;
 
 // ---------- service page: standard vs personalised ----------
 function screenService(v, s) {
