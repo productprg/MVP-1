@@ -275,3 +275,20 @@ h1, h2 { letter-spacing: -.3px; }
 .small-ph .slot img { height: 80px; }
 .demo-row { flex-wrap: nowrap; overflow-x: auto; margin: -4px 0 12px; padding-bottom: 2px; scrollbar-width: none; }
 .demo-row .chip { white-space: nowrap; flex: none; }
+.side { max-width: 360px; }
+.side .flow { list-style: none; padding: 0; counter-reset: st; margin: 0 0 14px; }
+.side .flow li { counter-increment: st; display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; padding: 6px 8px; border-radius: 10px; margin-bottom: 2px; color: var(--muted); }
+.side .flow li::before { content: counter(st); grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; background: #e4e4e4; color: #555; font-size: .75rem; font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
+.side .flow li b { color: var(--ink); font-size: .92rem; }
+.side .flow li span { font-size: .8rem; }
+.side .flow li.on { background: #fff; box-shadow: 0 1px 0 #e6e6e6; }
+.side .flow li.on::before { background: var(--purple); color: #fff; }
+.guide-card { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; border-left: 4px solid var(--purple); }
+.guide-card h3 { font-size: 1.02rem; margin: 2px 0 6px; }
+.guide-card p { font-size: .86rem; margin: 0 0 8px; color: #333; }
+.guide-card .why { color: var(--muted); margin: 0; }
+.eyebrow { display: block; font-size: .7rem; font-weight: 700; color: var(--purple); text-transform: uppercase; letter-spacing: .6px; }
+.done-banner.as-card { width: 100%; border: 0; cursor: pointer; font: inherit; color: #fff; }
+.done-banner.as-card .eyebrow { color: #b9a4ff; margin-bottom: 2px; }
+.done-banner .chev { font-size: 1.6rem; opacity: .7; }
+@media (max-width: 1100px) and (min-width: 861px) { .stage { gap: 24px; } .side { max-width: 300px; } }

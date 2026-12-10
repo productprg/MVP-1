@@ -50,8 +50,39 @@ function render() {
   const screens = { need: screenNeed, help: screenHelp, service: screenService, book: screenBook, feedback: screenFeedback, brief: screenBrief, record: screenRecord, addPast: screenAddPast };
   if (s) screens[s.name](v, s);
   else ({ home: tabHome, bookings: tabBookings, account: tabAccount })[ui.tab](v);
+  renderGuide();
 }
 const setTitle = (t) => ($("#title").textContent = t);
+
+// ================= side guide: what each screen does and why =================
+const GUIDE = {
+  done: ["1", "Service completed", "Right after the visit, the app opens here. Every task in the package is already ticked. The customer unticks what was not done, can mark it \"Not in my package\", and types anything else under Others. The AI reads that text and offers to add missed tasks, like \"forgot the ceiling\". Photos and the damage question are optional.", "People forget the details within days. A star rating only says \"bad\". This record says exactly what was missed, so the next visit can fix it. Ticked by default keeps it to a few seconds."],
+  next: ["2", "When to book next", "CleanProof sums up what it understood and asks one quick question if your ticks and note disagree. It then suggests the next booking in 30, 45 or 60 days. More missed tasks means an earlier date. A calendar reminder is one tap.", "The goal metric is a second booking within 90 days. A clear, reasoned date turns \"someday\" into a plan, without any discount."],
+  rate: ["3", "Rate the professional", "The customer rates only the work that was covered. Tasks that were not covered move to the next visit instead of lowering the rating.", "A fair, scoped rating separates \"what was done\" from \"how well\". It is the customer's own feedback, not a new way to manage professionals."],
+  record: ["3", "Visit record", "A clean summary: covered, partly, not covered and outside the package. It also shows what the customer wanted vs what happened, the suggested next date, and \"Have you booked again?\".", "The record is the memory between visits. \"Booked again?\" is a leftover signal for the 90-day metric that the customer reports themselves."],
+  home: ["4", "Home", "Shows services, any completed service waiting for feedback, and \"Personalised for you\" bundles with their due dates.", "The bundle and its due date bring the customer back at the right time, with a reason that is about their own home."],
+  need: ["4", "What brings you back?", "Before showing any paid option, one tap (or a sentence) on why the customer is here. A new need shows the bundle. Last visit's leftover goes to Help instead. \"My house help can manage\" gets no suggestion.", "Redos don't count toward the metric, and pushing a paid service for an old problem breaks trust. This is the guardrail against nudging people into services they don't need."],
+  help: ["4", "No new booking needed", "The customer is told honestly that no booking is needed, or is sent to Help for last visit's leftover, with the list of what was left to copy.", "Saying \"you don't need us now\" builds the trust that brings the next real booking."],
+  service: ["4", "Regular vs Personalised", "Regular is the usual package. Personalised is built from feedback on past bookings: missed tasks get extra focus at no extra cost, tasks outside the package become add-ons at the usual add-on price, and what went well is kept. Care notes come from the home details.", "The customer no longer has to explain everything again or hope it goes better this time. That is the uncertainty that stops people rebooking."],
+  book: ["4", "Book", "Two to five quick questions about surfaces (marble floor, leather sofa and so on), plus \"What matters most this time?\" with up to 3 tasks. Nothing is actually booked.", "Damage stories in the data are about surfaces. Asking first means the right products. The priorities are checked after the visit."],
+  bookings: ["", "Bookings", "Completed services waiting for feedback show at the top. Tap one to open the checklist again. Upcoming bookings have notes for the professional, and past ones show their record.", "Feedback stays one tap away until it is given, so the next booking can be personalised."],
+  brief: ["4", "Notes for the professional", "An editable list built from home details and past visits: care notes, focus tasks, what to keep, and questions about the package. The customer can show it on their phone.", "Each professional starts with context instead of starting blind. The customer chooses what to share, and nothing is sent anywhere."],
+  addPast: ["", "Add a past cleaning", "Record a real cleaning you had earlier, to test the flow on your own experience.", "Lets testers use a real task, as Part 6 asks."],
+  account: ["", "Account", "Home details, what CleanProof has learned (keep, focus, care, outside package), your data controls, and About with the evidence and the AI test results.", "Everything stays on this phone, and the customer can see, change or delete it."],
+};
+const FLOW = [["1", "Service completed", "Untick what was not done, add others"], ["2", "Next booking", "Suggested in 30, 45 or 60 days"], ["3", "Rate", "Only the covered work"], ["4", "Book next", "Regular or Personalised from past feedback"]];
+function guideKey() {
+  const s = top();
+  if (!s) return ui.tab;
+  if (s.name === "feedback") return ["", "done", "next", "rate"][s.step];
+  return s.name;
+}
+function renderGuide() {
+  const el = $("#guide"); if (!el) return;
+  const [step, title, what, why] = GUIDE[guideKey()] || GUIDE.home;
+  el.innerHTML = `<ol class="flow">${FLOW.map(([n, t, d]) => `<li class="${n === step ? "on" : ""}"><b>${t}</b><span>${d}</span></li>`).join("")}</ol>
+    <div class="guide-card"><span class="eyebrow">This screen</span><h3>${title}</h3><p>${what}</p><p class="why"><b>Why:</b> ${why}</p></div>`;
+}
 
 function consentBox() {
   if (S.consent !== null) return "";
@@ -62,7 +93,7 @@ function bindConsent(v) { $$("[data-consent]", v).forEach((b) => (b.onclick = ()
 
 // ================= HOME =================
 const pending = () => S.bookings.filter((b) => b.status === "done" && !b.visit?.submitted);
-const pendingCard = (b) => `<div class="card cta"><div class="bk"><span class="ic c-${b.category}">${ICON[b.category]}</span><div class="info"><b>✓ ${NAME[b.category]} completed</b><span class="small">${fmt(b.date)} · tell us what was covered</span></div></div><button class="btn violet block" style="margin-top:10px" data-fb="${b.id}">Tell us what was covered</button></div>`;
+const pendingCard = (b) => `<button class="done-banner as-card" data-fb="${b.id}"><div class="tick">✓</div><div style="flex:1;text-align:left"><span class="eyebrow">Past booking · feedback pending</span><b>Service completed</b><span>${NAME[b.category]} · ${fmt(b.date)}</span></div><span class="chev">›</span></button>`;
 function bindPending(v) { $$("[data-fb]", v).forEach((b) => (b.onclick = () => startFeedback(b.dataset.fb))); }
 
 function tabHome(v) {
@@ -201,7 +232,7 @@ function tabBookings(v) {
   const past = S.bookings.filter((b) => b.status === "done").sort((a, b) => b.date.localeCompare(a.date));
   const seg = ui.bookSeg;
   const pastCard = (b) => {
-    if (!b.visit?.submitted) return pendingCard(b);
+    if (!b.visit?.submitted) return "";
     const r = b.visit.record; const cov = r.findings.filter((f) => f.outcome === "good").length; const tot = r.findings.filter((f) => f.outcome !== "not_in_package").length;
     return `<div class="card"><div class="bk"><span class="ic c-${b.category}">${ICON[b.category]}</span><div class="info"><b>${NAME[b.category]}</b><span class="small">${fmt(b.date)}</span><br>
       <span class="pill-tag ${cov === tot ? "pt-free" : "pt-amber"}">${cov} of ${tot} covered</span> ${b.visit.rating?.stars ? `<span class="stars">${stars(b.visit.rating.stars)}</span>` : ""}
@@ -209,11 +240,11 @@ function tabBookings(v) {
       ${b.visit.followup ? `<br><span class="small">Booked again: ${FOLLOW.find((x) => x[0] === b.visit.followup.answer)[1].toLowerCase()}</span>` : ""}</div></div>
       <div class="row" style="margin-top:10px"><button class="btn alt" data-rec="${b.id}">View record</button><button class="btn teal" data-again="${b.category}">Book again</button></div></div>`;
   };
-  v.innerHTML = `${consentBox()}<div class="seg"><button data-seg="upcoming" aria-pressed="${seg === "upcoming"}">Upcoming (${up.length})</button><button data-seg="past" aria-pressed="${seg === "past"}">Past (${past.length})</button></div>
+  v.innerHTML = `${consentBox()}${pending().map(pendingCard).join("")}<div class="seg"><button data-seg="upcoming" aria-pressed="${seg === "upcoming"}">Upcoming (${up.length})</button><button data-seg="past" aria-pressed="${seg === "past"}">Past (${past.length})</button></div>
   ${seg === "upcoming" ? (up.length ? up.map((b) => `<div class="card"><div class="bk"><span class="ic c-${b.category}">${ICON[b.category]}</span><div class="info"><b>${NAME[b.category]}</b><span class="small">${fmt(b.date)} · ${b.pkg === "personal" ? "✨ Personalised" : "Regular"}${b.addons?.length ? ` + ${b.addons.length} add-on${b.addons.length > 1 ? "s" : ""}` : ""}</span></div></div>
       <div class="row" style="margin-top:10px"><button class="btn blue" data-brief="${b.id}">Notes for professional</button><button class="btn alt" data-done="${b.id}">Mark done</button></div>
       <button class="x" style="margin-top:8px" data-cancel="${b.id}">Remove</button></div>`).join("") : `<p class="empty" style="margin:10px 2px 14px">No upcoming cleanings.</p><button class="btn teal block" data-tohome>Book a cleaning</button>`)
-  : `${past.map(pastCard).join("") || `<p class="empty" style="margin:10px 2px 14px">No past cleanings yet.</p>`}<button class="btn alt block" data-addpast>+ Add a past cleaning</button>`}`;
+  : `${past.map(pastCard).join("") || (pending().length ? "" : `<p class="empty" style="margin:10px 2px 14px">No past cleanings yet.</p>`)}<button class="btn alt block" data-addpast>+ Add a past cleaning</button>`}`;
   bindConsent(v); bindPending(v);
   $$("[data-seg]", v).forEach((b) => (b.onclick = () => { ui.bookSeg = b.dataset.seg; render(); }));
   $$("[data-brief]", v).forEach((b) => (b.onclick = () => push("brief", { id: b.dataset.brief, pro: false })));
