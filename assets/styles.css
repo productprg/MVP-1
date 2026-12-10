@@ -367,3 +367,12 @@ input[type=checkbox] { accent-color: var(--purple); }
 .cgrid .mini-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
 .cgrid .mini { font-size: .72rem; padding: 4px 8px; }
 .cgrid .mini-row { padding-left: 26px; } .cgrid { align-items: start; }
+/* round 9: covered tasks as compact wrapping chips */
+.cgrid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cgrid .crow, .cgrid .crow:last-child { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid #e3e3e3; border-radius: 10px; background: #fff; font-size: .88rem; font-weight: 500; cursor: pointer; line-height: 1.2; }
+.cgrid .crow input[type=checkbox] { width: 15px; height: 15px; margin: 0; }
+.cgrid .crow.off span:first-of-type { color: var(--rose); text-decoration: line-through; }
+.notdone { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f0f0; }
+.notdone .mini-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-left: 0; font-size: .88rem; }
+.notdone .mini-row b { flex: 1; }
+.notdone .mini-row b { text-align: left; }
