@@ -18,6 +18,10 @@ const URL = process.env.URL || "http://localhost:8000/";
   await p.click("#see");
   const txt = await p.textContent("main");
   assert.ok(txt.includes("Personalised") && txt.includes("Regular") && txt.includes("Ceiling and corners") && txt.includes("Shower glass"), "bundle shows missed tasks");
+  assert.ok(await p.$("#notneeded"), "bundle offers Not needed");
+  // My home: Things I noticed (no booking push)
+  await p.click('[data-tab="account"]'); await p.click('[data-acct="home"]'); await p.click('[data-room="noticed"]');
+  await p.click('[data-nt="Leaking tap"]'); assert.ok((await p.textContent("main")).includes("UC offers: Plumbing"), "noticed item saved");
   console.log("flow ok");
   // in-browser AI model
   const out = await p.evaluate(async () => { const ai = await import("./assets/ai.js"); await ai.loadAI(); return ai.readNotesWithAI("The mirror was left dirty. The floor was spotless."); });

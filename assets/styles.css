@@ -385,3 +385,11 @@ input[type=checkbox] { accent-color: var(--purple); }
 .trace-side li { margin-bottom: 4px; }
 .trace-side code { background: #f1ecff; color: var(--purple); border-radius: 5px; padding: 0 4px; font-size: .76rem; }
 .why-date { display: block; margin-top: 8px; padding: 8px 10px; background: rgba(255,255,255,.08); border-radius: 8px; font-size: .82rem; line-height: 1.4; }
+/* round 13: guardrails, noticed list, compact date */
+.days-chips .chip { font-size: .84rem; }
+.days-chips .chip[aria-pressed=true] { background: var(--purple); border-color: var(--purple); color: #fff; }
+.guard .gm { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; padding: 4px 0; border-bottom: 1px solid #f1f1f1; }
+.guard .gm b { white-space: nowrap; }
+ul.noticed { list-style: none; padding: 0; margin: 12px 0 0; }
+ul.noticed li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #f0f0f0; }
+ul.noticed li div { display: flex; flex-direction: column; gap: 2px; }
