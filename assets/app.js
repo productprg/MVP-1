@@ -357,7 +357,8 @@ function screenFeedback(v, s) {
   const head = `<div class="stepname">Step ${s.step} of 3 · ${FSTEPS[s.step - 1]}</div><div class="progress"><span style="width:${(s.step * 100) / 3}%"></span></div>`;
   if (s.step === 1) {
     const all = [...f.tasks, ...f.added];
-    v.innerHTML = `<div class="done-banner"><div class="tick">✓</div><div><b>Service completed</b><span>${NAME[c]} · ${fmt(b.date)}</span></div></div>
+    v.innerHTML = `<div class="opener"><b>CleanProof remembers your home between cleanings.</b> Note what was covered today, and your next visit starts from it. Nothing is booked.</div>
+      <div class="done-banner"><div class="tick">✓</div><div><b>Service completed</b><span>${NAME[c]} · ${fmt(b.date)}</span></div></div>
       ${b.demo ? `<div class="chips demo-row"><span class="small" style="align-self:center;white-space:nowrap">Demo. Try another:</span>${ORDER.filter((k) => k !== c).map((k) => `<button class="chip" data-demo="${k}">${ICON[k]} ${CATEGORIES[k].label}</button>`).join("")}</div>` : ""}
       ${head}
       <div class="card"><h2>Your record of this visit</h2><p class="small">What was covered? Everything is ticked. Untick what was not done. This record is yours; it is not a rating.</p>
