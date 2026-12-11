@@ -2,7 +2,7 @@
 
 **Your home, remembered.**
 
-CleanProof is a concept phone app (customer side) for home cleaning. Live: https://gangulapallavi.github.io/MVP-1/
+CleanProof is a concept phone app (customer side) for home cleaning. Live: https://productprg.github.io/MVP-1/
 
 Built as the Part 5 MVP of a product case study on repeat bookings (goal: % of customers who book again within 90 days). Not made by, or linked to, Urban Company.
 

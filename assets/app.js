@@ -379,7 +379,7 @@ function screenFeedback(v, s) {
   const head = `<div class="stepname">Step ${s.step} of 3 · ${FSTEPS[s.step - 1]}</div><div class="progress"><span style="width:${(s.step * 100) / 3}%"></span></div>`;
   if (s.step === 1) {
     const all = [...f.tasks, ...f.added];
-    v.innerHTML = `<div class="opener"><b>Every clean, better than the last.</b> Tick what was done. Your next cleaning will know what to focus on, at no extra cost. Happy with it? Just tap Next.</div>
+    v.innerHTML = `<div class="opener"><b>Every clean, better than the last.</b> Untick anything that wasn't done. Your next cleaning will know what to focus on, at no extra cost. All done? Just tap Next.</div>
       <div class="done-banner"><div class="tick">✓</div><div><b>Service completed</b><span>${NAME[c]} · ${fmt(b.date)}</span></div></div>
       ${b.demo ? `<div class="chips demo-row"><span class="small" style="align-self:center;white-space:nowrap">Demo. Try another:</span>${ORDER.filter((k) => k !== c).map((k) => `<button class="chip" data-demo="${k}">${ICON[k]} ${CATEGORIES[k].label}</button>`).join("")}</div>` : ""}
       ${head}
