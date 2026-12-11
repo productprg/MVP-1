@@ -394,3 +394,12 @@ ul.noticed { list-style: none; padding: 0; margin: 12px 0 0; }
 ul.noticed li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #f0f0f0; }
 ul.noticed li div { display: flex; flex-direction: column; gap: 2px; }
 .opener { background: #f4f0ff; border: 1px solid #e0d6ff; border-radius: 12px; padding: 10px 12px; font-size: .86rem; line-height: 1.4; margin-bottom: 10px; color: #2b2340; } .opener b { color: var(--purple); }
+/* round 16: calmer side panels */
+.feat.short dt { margin-top: 8px; }
+.feat.short dd { margin: 0; font-size: .86rem; color: var(--muted); }
+.allfeat { margin-top: 14px; border-top: 1px solid #e6e6e6; padding-top: 10px; }
+.allfeat summary, details.more summary { cursor: pointer; color: var(--purple); font-weight: 600; font-size: .88rem; }
+.why-line { margin: 0 0 12px; font-size: .9rem; color: var(--muted); }
+.why-line b { color: var(--ink); }
+details.more { margin-bottom: 12px; }
+details.more[open] summary { margin-bottom: 8px; }

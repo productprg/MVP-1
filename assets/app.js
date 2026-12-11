@@ -84,7 +84,7 @@ const GUIDE = {
 // Guided tour: what to tap next on each screen, and which element to highlight in the phone.
 const TOUR = [
   ["done", "Fill your record", (st) => ["Untick anything that was not done (try <b>Mirror</b>). Type missed items under <b>Others</b>.", "Optional: open <b>What could have been better?</b> and pick, for example, Products → Strong smell.", "Tap <b>Next</b>."], () => "#next1"],
-  ["next", "Pick the next booking date", () => { const sn = (lastTrace || []).find((t) => t[0] === "suggest_next"); return ["Read <b>What we understood</b>. Answer the orange question if one shows.", `Keep the suggested date, pick 30, 45 or 60 days, or tap <b>Not needed</b>.${sn ? `<span class="why-date"><b>Why ${esc(sn[1])}:</b> ${esc(sn[2] || "")}<br>How CleanProof decides: 3 or more tasks not covered (or 30% of them) → 30 days. Some not covered → 45 days. Everything covered → 60 days.</span>` : ""}`, "Tap <b>Next</b>."]; }, () => "#n3"],
+  ["next", "Pick the next booking date", () => { const sn = (lastTrace || []).find((t) => t[0] === "suggest_next"); return ["Read <b>What we understood</b>. Answer the orange question if one shows.", `Keep the suggested date, pick 30, 45 or 60 days, or tap <b>Not needed</b>.${sn ? `<span class="why-date"><b>Why ${esc(sn[1])}:</b> ${esc(sn[2] || "")}<br>Rule: many missed → 30 days, some → 45, none → 60.</span>` : ""}`, "Tap <b>Next</b>."]; }, () => "#n3"],
   ["rate", "Rate your service", () => ["This is the app's usual rating, unchanged. Tap the <b>stars</b>.", "Tap <b>Submit</b>."], () => (S.bookings.some((b) => b.visit?.rating?.stars && !b.visit.submitted) ? "#sub" : ".starpick")],
   ["record_fresh", "See your record", () => ["Your next visit is now personalised.", "Tap <b>Account</b> at the bottom to add your details and your home."], () => '[data-tab="account"]'],
   ["account_profile", "Add your details", () => ["Fill in name, number and address (made-up is fine).", "Tap <b>Save details</b>, then tap <b>My home</b> at the top."], () => (Object.keys(S.profile).some((k) => S.profile[k]) && !ui.profEdit ? '[data-acct="home"]' : "#psave")],
@@ -110,6 +110,25 @@ function guideKey() {
   if (s.name === "record") return s.fresh ? "record_fresh" : "record";
   return s.name;
 }
+const WHY = {
+  done: "Your next visit starts from what this one missed.",
+  next: "A gentle date, or none. No push.",
+  rate: "The usual rating stays unchanged.",
+  record: "This record is what the next visit remembers.",
+  record_fresh: "This record is what the next visit remembers.",
+  home: "Your home's memory lives here, not with one professional.",
+  need: "Only suggests a cleaning if you really need one.",
+  help: "Leftover work goes to Help, not a new booking.",
+  service: "You don't have to explain your home again.",
+  book: "Share your home details only if you want to.",
+  bookings: "Records and notes stay one tap away.",
+  brief: "Your notes, shared only by your choice.",
+  addPast: "Try it with a cleaning you really had.",
+  account_profile: "Everything stays on this phone.",
+  account_home: "Saved once, so the right products can come.",
+  account_noticed: "Other things to fix, without a booking push.",
+  account_works: "Remove anything that is wrong.",
+};
 function guardHTML() {
   const g = S.guard || {}; const pct = (a, b) => (b ? Math.round((100 * a) / b) + "%" : "–");
   return `<div class="guide-card guard"><span class="eyebrow">Guardrail metrics · this phone</span>
@@ -128,10 +147,13 @@ function renderGuide() {
   const g = GUIDE[key] || GUIDE[key.split("_")[0]] || GUIDE[key.replace("_fresh", "")] || null;
   el.innerHTML = `<span class="eyebrow">How to use it${ti >= 0 ? ` · step ${ti + 1} of ${TOUR.length}` : ""}</span>
     <div class="tap-card"><h3>${title}</h3><ol>${taps.map((t) => `<li>${t}</li>`).join("")}</ol></div>
+    ${WHY[key] ? `<p class="why-line"><b>Why:</b> ${WHY[key]}</p>` : ""}
+    <details class="more" ${ui.details ? "open" : ""}><summary>Show details</summary>
     ${g ? `<div class="guide-card"><span class="eyebrow">What this screen does</span><p>${g[2]}</p><p class="why"><b>Why it's here:</b> ${g[3]}</p></div>` : ""}
     ${lastTrace ? traceHTML(key === "next" ? lastTrace.filter((t) => t[0] !== "suggest_next") : lastTrace) : ""}
-    ${guardHTML()}
+    ${guardHTML()}</details>
     <ol class="tour">${TOUR.map((t, k) => `<li class="${k === ti ? "on" : k < ti ? "done" : ""}">${t[1]}</li>`).join("")}</ol>`;
+  const md = el.querySelector("details.more"); if (md) md.ontoggle = () => (ui.details = md.open);
   $$(".tour-target").forEach((e) => e.classList.remove("tour-target"));
   if (target && matchMedia("(min-width: 861px)").matches) { const t = $(target); if (t) t.classList.add("tour-target"); }
 }
@@ -163,7 +185,7 @@ const pendingCard = (b) => `<button class="done-banner as-card" data-fb="${b.id}
 function bindPending(v) { $$("[data-fb]", v).forEach((b) => (b.onclick = () => startFeedback(b.dataset.fb))); }
 
 function tabHome(v) {
-  setTitle("CleanProof");
+  setTitle("Home");
   const fy = ORDER.map((c) => ({ c, L: learned(c), last: lastDone(c) })).filter((x) => x.L.visits && x.last);
   v.innerHTML = `${consentBox()}
   ${pending().length ? pending().map((b) => `<button class="hero hero-fb" data-fb="${b.id}"><span class="eyebrow">✓ Service completed · feedback pending</span><h1>${NAME[b.category]} · ${fmt(b.date)}</h1><p>Note what was covered, so your next visit starts with what this one learned.</p><span class="hero-cta">Give feedback ›</span></button>`).join("")
@@ -357,7 +379,7 @@ function screenFeedback(v, s) {
   const head = `<div class="stepname">Step ${s.step} of 3 · ${FSTEPS[s.step - 1]}</div><div class="progress"><span style="width:${(s.step * 100) / 3}%"></span></div>`;
   if (s.step === 1) {
     const all = [...f.tasks, ...f.added];
-    v.innerHTML = `<div class="opener"><b>CleanProof remembers your home between cleanings.</b> Note what was covered today, and your next visit starts from it. Nothing is booked.</div>
+    v.innerHTML = `<div class="opener"><b>Every clean, better than the last.</b> Tick what was done. Your next cleaning will know what to focus on, at no extra cost. Happy with it? Just tap Next.</div>
       <div class="done-banner"><div class="tick">✓</div><div><b>Service completed</b><span>${NAME[c]} · ${fmt(b.date)}</span></div></div>
       ${b.demo ? `<div class="chips demo-row"><span class="small" style="align-self:center;white-space:nowrap">Demo. Try another:</span>${ORDER.filter((k) => k !== c).map((k) => `<button class="chip" data-demo="${k}">${ICON[k]} ${CATEGORIES[k].label}</button>`).join("")}</div>` : ""}
       ${head}
