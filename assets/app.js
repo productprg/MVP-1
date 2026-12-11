@@ -558,14 +558,14 @@ function screenBrief(v, s) {
     v.innerHTML = `<div class="pro"><p>Hello! A few notes about my home for today's ${CATEGORIES[b.category].label.toLowerCase()} cleaning.</p>${secs.map(([, t, its]) => its.some((i) => i.on) ? `<h3>${t}</h3><ul>${its.filter((i) => i.on).map((i) => `<li>${esc(i.text)}</li>`).join("")}</ul>` : "").join("")}<p class="foot">Notes about my home, shared by me. Only the work in the booked service is expected. Thank you!</p></div>
       <div class="sticky row"><button class="btn alt" id="ed">Edit</button><button class="btn blue" id="cp">Copy</button></div>`;
   } else {
-    v.innerHTML = `<div class="card fit"><div class="fit-head"><div><h2>Share with this booking</h2><p class="small" style="margin:0">${b.share ? "On. These notes go with this booking." : "Off. Nothing is shared unless you turn this on."}</p></div><label class="switch-ui"><input type="checkbox" id="share" ${b.share ? "checked" : ""}><span></span></label></div></div>
+    v.innerHTML = `<div class="card fit"><div class="fit-head"><div><h2>Share with this booking</h2><p class="small" style="margin:0">${b.share ? "On. These notes would go with your next booking. In this demo nothing is sent." : "Off. Nothing is shared unless you turn this on."}</p></div><label class="switch-ui"><input type="checkbox" id="share" ${b.share ? "checked" : ""}><span></span></label></div></div>
       <p class="small">Your notes about your home. Untick or edit any line.</p>
       <div class="card">${secs.length ? secs.map(([, t, its]) => `<div class="bsec"><h3>${t}</h3>${its.map((i) => `<div class="bitem ${i.on ? "" : "off"}"><input type="checkbox" data-on="${i.id}" ${i.on ? "checked" : ""} aria-label="Include this line"><div><span class="txt" contenteditable="true" data-txt="${i.id}">${esc(i.text)}</span><span class="why">${esc(i.why)}</span></div></div>`).join("")}</div>`).join("") : `<p class="empty">No notes yet. Answer the home questions or record a visit first.</p>`}</div>
       <div class="sticky row"><button class="btn alt" id="rf">Refresh</button><button class="btn blue" id="pv">Preview</button></div>`;
   }
   $$("[data-on]", v).forEach((x) => (x.onchange = () => { br.items.find((i) => i.id === x.dataset.on).on = x.checked; save(); keepScroll(); }));
   $$("[data-txt]", v).forEach((x) => (x.onblur = () => { const it = br.items.find((i) => i.id === x.dataset.txt); const t = x.textContent.trim(); if (t) { it.text = t; save(); } }));
-  $("#share") && ($("#share").onchange = (e) => { b.share = e.target.checked; bump(b.share ? "shareOn" : "shareOff"); toast(b.share ? "Shared with this booking." : "Not shared."); keepScroll(); });
+  $("#share") && ($("#share").onchange = (e) => { b.share = e.target.checked; bump(b.share ? "shareOn" : "shareOff"); toast(b.share ? "Sharing on. In this demo nothing is sent." : "Not shared."); keepScroll(); });
   $("#pv") && ($("#pv").onclick = () => { s.pro = true; render(); $("#view").scrollTop = 0; });
   $("#ed") && ($("#ed").onclick = () => { s.pro = false; render(); });
   $("#rf") && ($("#rf").onclick = () => { b.brief = makeBrief(b.category, b); save(); toast("Updated from your latest records."); render(); });
