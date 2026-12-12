@@ -644,8 +644,9 @@ function tabAccount(v) {
     body = editing ? `<div class="card"><h2>Your details</h2><p class="small">Kept only on this phone. Use made-up details for testing.</p>
         ${PROFILE.map(([k, l, t, ph]) => `<div class="q"><label class="lab" for="p_${k}">${l}</label><input type="${t === "tel" ? "tel" : "text"}" id="p_${k}" data-pf="${k}" maxlength="80" placeholder="${ph}" value="${esc(P[k] || "")}"></div>`).join("")}
         <button class="btn violet block" id="psave">Save details</button></div>`
-      : `<div class="card"><div class="card-head"><h2>Your details</h2>${penBtn('id="pedit"', "Edit details")}</div><div class="bk"><span class="ic avatar">${esc((P.name || "?").trim()[0] || "?").toUpperCase()}</span><div class="info"><b>${esc(P.name || "No name")}</b><span class="small">${esc(P.phone || "")}</span></div></div>
-        <p class="small" style="margin:10px 0">${esc([P.flat, P.area, P.city, P.pin].filter(Boolean).join(", ") || "No address")}</p></div>`;
+      : `<div class="card"><div class="card-head"><h2>Your details</h2>${penBtn('id="pedit"', "Edit details")}</div>
+        <div class="bk"><span class="ic avatar">${esc((P.name || "?").trim()[0] || "?").toUpperCase()}</span><div class="info"><b>${esc(P.name || "No name yet")}</b><span class="small">${esc(P.phone || "No number yet")}</span></div></div>
+        <div class="room-view" style="margin-top:10px"><div class="rv"><span>Address</span><b>${esc([P.flat, P.area].filter(Boolean).join(", ") || "Not added")}</b></div><div class="rv"><span>City</span><b>${esc([P.city, P.pin].filter(Boolean).join(" ") || "Not added")}</b></div></div></div>`;
     body += `<div class="card"><h2>Your data</h2><p class="small">${S.bookings.length} booking${S.bookings.length === 1 ? "" : "s"}. Keeping records: <b>${S.consent === true ? "on" : S.consent === false ? "only for now" : "not chosen"}</b>.</p>
       <div class="row">${S.consent !== true ? `<button class="btn teal" id="keep">Keep records</button>` : ""}<button class="btn alt" id="exp">Download</button><label class="btn alt" style="text-align:center;cursor:pointer">Load<input type="file" id="imp" accept="application/json" hidden></label></div>
       <button class="btn rose block" id="wipe" style="margin-top:10px">Delete everything</button></div>
@@ -672,9 +673,9 @@ function tabAccount(v) {
       <button class="btn rose block" id="wipe" style="margin-top:10px">Delete everything</button></div>
       <div class="card"><h2>Sample home</h2><p class="small">A made-up home with past cleanings, to see how CleanProof learns. It replaces what is on this phone.</p><button class="btn amber block" id="sample">Load sample home</button></div>`;
   }
-  v.innerHTML = `${consentBox()}<div class="seg">${ACCT.map(([id, t]) => `<button data-acct="${id}" aria-pressed="${sub === id}">${t}</button>`).join("")}</div>${body}`;
+  v.innerHTML = `<div class="seg">${ACCT.map(([id, t]) => `<button data-acct="${id}" aria-pressed="${sub === id}">${t}</button>`).join("")}</div>${body}`;
   bindConsent(v);
-  $$("[data-acct]", v).forEach((x) => (x.onclick = () => { ui.acct = x.dataset.acct; render(); }));
+  $$("[data-acct]", v).forEach((x) => (x.onclick = () => { ui.acct = x.dataset.acct; render(); $("#view").scrollTop = 0; }));
   $$("[data-ac]", v).forEach((x) => (x.onclick = () => { ui.acctCat = x.dataset.ac; render(); }));
   $$("[data-room]", v).forEach((x) => (x.onclick = () => { ui.room = x.dataset.room; render(); }));
   $$("[data-nt]", v).forEach((x) => (x.onclick = () => addNoticed(x.dataset.nt)));
@@ -686,8 +687,8 @@ function tabAccount(v) {
   $("#wreset") && ($("#wreset").onclick = () => { delete (S.hide ||= {})[ui.acctCat]; save(); keepScroll(); });
   $$("[data-hide]", v).forEach((x) => (x.onclick = () => { const h = ((S.hide ||= {})[ui.acctCat] ||= []); h.push(x.dataset.hide); save(); keepScroll(); }));
   bindRooms(v);
-  $("#psave") && ($("#psave").onclick = () => { $$("[data-pf]", v).forEach((i) => (S.profile[i.dataset.pf] = i.value.trim())); if (S.profile.phone && !/^\+?\d[\d\s-]{7,14}$/.test(S.profile.phone)) return toast("Please check the mobile number."); ui.profEdit = false; save(); toast("Details saved."); render(); });
-  $("#pedit") && ($("#pedit").onclick = () => { ui.profEdit = true; render(); });
+  $("#psave") && ($("#psave").onclick = () => { $$("[data-pf]", v).forEach((i) => (S.profile[i.dataset.pf] = i.value.trim())); if (!S.profile.name) { toast("Please add your name."); return; } if (S.profile.phone && !/^\+?[\d\s-]{8,16}$/.test(S.profile.phone)) { toast("Please check the mobile number (digits only)."); return; } ui.profEdit = false; save(); toast("Details saved."); render(); $("#view").scrollTop = 0; });
+  $("#pedit") && ($("#pedit").onclick = () => { ui.profEdit = true; render(); $("#view").scrollTop = 0; });
   $("#keep") && ($("#keep").onclick = () => { S.consent = true; save(); toast("Records kept on this phone."); render(); });
   $("#exp") && ($("#exp").onclick = () => download(`cleanproof-data-${today()}.json`, JSON.stringify(S, null, 2), "application/json"));
   $("#imp") && ($("#imp").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); if (!Array.isArray(d.bookings)) throw 0; S = { ...blank(), ...d }; save(); toast("Loaded."); render(); } catch { toast("That file is not CleanProof data."); } });
