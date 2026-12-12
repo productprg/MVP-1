@@ -161,7 +161,6 @@ function renderGuide() {
     ${acct}
     <details class="more" ${ui.details ? "open" : ""}><summary>Show details</summary>
     ${g ? `<div class="guide-card"><span class="eyebrow">What this screen does</span><p>${g[2]}</p><p class="why"><b>Why it's here:</b> ${g[3]}</p></div>` : ""}
-    ${lastTrace ? traceHTML(key === "next" ? lastTrace.filter((t) => t[0] !== "suggest_next") : lastTrace) : ""}
     </details>
     ${doneHTML}`;
   const md = el.querySelector("details.more"); if (md) md.ontoggle = () => (ui.details = md.open);
