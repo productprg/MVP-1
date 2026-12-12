@@ -35,6 +35,14 @@ const lkey = (x) => x.short || x.text || x.label;
 const learned = (cat) => {
   const L = learn(visits(), cat, roomsToHome(S.rooms)); const h = (S.hide || {})[cat] || [];
   if (h.length) for (const k of ["keep", "focus", "improving", "care", "scope"]) if (Array.isArray(L[k])) L[k] = L[k].filter((x) => !h.includes(k + "|" + lkey(x)));
+  // Damage is a complaint, handled through Help. It is kept out of preferences and the next-booking bundle.
+  L.focus = L.focus.filter((x) => x.lastOutcome !== "damage");
+  // Only tasks already in the package can be put first; anything outside it is listed, never added.
+  const isExtra = (x) => !!CATEGORIES[cat].areas.find((y) => y.id === x.area)?.extra;
+  L.scope = [...L.scope, ...[...L.focus, ...L.improving].filter((x) => isExtra(x) && !L.scope.some((y) => y.area === x.area))];
+  L.focus = L.focus.filter((x) => !isExtra(x)); L.improving = L.improving.filter((x) => !isExtra(x));
+  L.care = L.care.filter((x) => x.from === "home");
+  L.expect = (L.expect || []).filter((e) => betterInfo(e.id)?.group !== "damage");
   return L;
 };
 const bump = (k) => { (S.guard ||= {})[k] = (S.guard[k] || 0) + 1; save(); };
@@ -64,14 +72,14 @@ const setTitle = (t) => ($("#title").textContent = t);
 
 // ================= side guide: what each screen does and why =================
 const GUIDE = {
-  done: ["1", "Your record of this visit", "Right after the visit, the app opens here. Every task in the package is already ticked. The customer unticks what was not done, can mark it \"Not in my package\", and types anything else under Others. The AI offers to add missed tasks, like \"forgot the ceiling\". \"What could have been better?\" collects products, way of cleaning, damage, time, equipment and communication, and the AI turns them into expectations for next time. Photos are optional. This record belongs to the customer; it is not a rating.", "Nothing carries over from one visit to the next, so the customer can't be sure the next visit will fit their home. This record is the memory that carries over. Ticked by default keeps it to a few seconds."],
+  done: ["1", "Your record of this visit", "Right after the visit, the app opens here. Every task starts unconfirmed: the customer taps each one as done or not done, and can mark it \"Not in my package\". Notes under Others are read by the AI, which offers to add missed tasks. \"What could have been better?\" sets expectations for next time. Damage has its own question and goes to Help. Photos are optional.", "Nothing counts as done until the customer confirms it. This record is the memory that carries over to the next visit; it is not a rating."],
   next: ["2", "When to book next", "CleanProof sums up what it understood and asks one quick question if your ticks and note disagree. It then shows one suggested date (30, 45 or 60 days) and a \"Not needed\" option. A calendar reminder is one tap.", "A small helper, not the main idea: public data barely mentions not knowing when to rebook, so this is a test-to-learn feature. \"Not needed\" taps are a guardrail against pushing people."],
   rate: ["3", "Rate your service", "The usual app rating, unchanged: stars only. The checklist from step 1 is the customer's own record of the visit and is never turned into a score for the professional.", "UC uses ratings to manage professionals, and the case rules out changing that. So CleanProof leaves the rating exactly as it is and keeps its own record separate."],
   record: ["3", "Visit record", "A clean summary: covered, partly, not covered and outside the package. It also shows what the customer wanted vs what happened, the suggested next date, and \"Have you booked again?\".", "The record is the memory between visits. \"Booked again?\" is a leftover signal for the 90-day metric that the customer reports themselves."],
   home: ["4", "Home", "The top card shows a completed service waiting for your record (tap Give feedback). Below: \"Personalised for you\" bundles with their suggested dates, and all cleaning services.", "The next need usually goes to someone who already knows the house. Here the app is the one that remembers it."],
   need: ["4", "What brings you back?", "Before showing any paid option, one tap (or a sentence) on why the customer is here. A new need shows the bundle. Last visit's leftover goes to Help instead. \"My house help can manage\" gets no suggestion.", "Redos don't count toward the metric, and pushing a paid service for an old problem breaks trust. This is the guardrail against nudging people into services they don't need."],
   help: ["4", "No new booking needed", "The customer is told honestly that no booking is needed, or is sent to Help for last visit's leftover, with the list of what was left to copy.", "Saying \"you don't need us now\" builds the trust that brings the next real booking."],
-  service: ["4", "Regular vs Personalised", "Regular is the usual package. Personalised is built from feedback on past bookings: missed tasks get extra focus at no extra cost, tasks outside the package become add-ons at the usual add-on price, and what went well is kept. Care notes come from the home details. \"Not needed right now\" closes it with no reminder.", "The customer no longer has to explain the home again or hope the next visit fits it. That uncertainty is what sends the next need elsewhere."],
+  service: ["4", "Regular vs Personalised", "Regular is the usual package. Personalised is the same package, price and time, built from past feedback: tasks you flagged are put first, nothing extra is added, and tasks outside the package are only listed so you can add them yourself. Care notes come from the home details. \"Not needed right now\" closes it with no reminder.", "The customer no longer has to explain the home again or hope the next visit fits it. That uncertainty is what sends the next need elsewhere."],
   book: ["4", "Book", "\"Fit to my home\" lets the customer choose to share their My home answers with this booking (check or edit them here), plus \"What matters most this time?\" with up to 3 tasks. Nothing is actually booked.", "Damage stories in the data are about surfaces. Sharing the home details first, by choice, means the visit can start right. The priorities are checked after the visit."],
   bookings: ["", "Bookings", "Completed services waiting for feedback show at the top. Tap one to open the checklist again. Upcoming bookings have My home notes (shared only if you turn sharing on), and past ones show their record.", "Feedback stays one tap away until it is given, so the next booking can be personalised."],
   brief: ["4", "My home notes", "An editable list built from the customer's home details and past visits: care notes, focus tasks, what to keep, and questions about the package. Sharing is off until the customer turns on \"Share with this booking\".", "The customer chooses to share their home notes with the next booking. It is their information about their home, not instructions to the professional."],
@@ -83,8 +91,8 @@ const GUIDE = {
 };
 // Guided tour: what to tap next on each screen, and which element to highlight in the phone.
 const TOUR = [
-  ["done", "Fill your record", (st) => ["Untick anything that was not done (try <b>Mirror</b>). Type missed items under <b>Others</b>.", "Optional: open <b>What could have been better?</b> and pick, for example, Products → Strong smell.", "Tap <b>Next</b>."], () => "#next1"],
-  ["next", "Pick the next booking date", () => { const sn = (lastTrace || []).find((t) => t[0] === "suggest_next"); return ["Read <b>What we understood</b>. Answer the orange question if one shows.", `Keep the suggested date, pick 30, 45 or 60 days, or tap <b>Not needed</b>.${sn ? `<span class="why-date"><b>Why ${esc(sn[1])}:</b> ${esc(sn[2] || "")}<br>Rule: many missed → 30 days, some → 45, none → 60.</span>` : ""}`, "Tap <b>Next</b>."]; }, () => "#n3"],
+  ["done", "Fill your record", (st) => ["Tap each task: once for <b>✓ Done</b>, twice for <b>✕ Not done</b> (or <b>Mark the other … as done</b>). Type missed items under <b>Others</b>.", "Optional: <b>What could have been better?</b> and <b>Was anything damaged?</b>", "Tap <b>Next</b>."], () => "#next1"],
+  ["next", "Pick the next booking date", () => { const sn = (lastTrace || []).find((t) => t[0] === "suggest_next"); return ["Read <b>What we understood</b>. Under <b>How your note was read</b>, tap <b>✓ Right</b> or <b>Change</b>.", `Keep the suggested date, pick 30, 45 or 60 days, or tap <b>Not needed</b>.${sn ? `<span class="why-date"><b>Why ${esc(sn[1])}:</b> ${esc(sn[2] || "")}<br>Rule: many missed → 30 days, some → 45, none → 60.</span>` : ""}`, "Tap <b>Next</b>."]; }, () => "#n3"],
   ["rate", "Rate your service", () => ["This is the app's usual rating, unchanged. Tap the <b>stars</b>.", "Tap <b>Submit</b>."], () => (S.bookings.some((b) => b.visit?.rating?.stars && !b.visit.submitted) ? "#sub" : ".starpick")],
   ["record_fresh", "See your record", () => ["Your next visit is now personalised.", "Tap <b>Account</b> at the bottom to add your details and your home."], () => '[data-tab="account"]'],
   ["account_profile", "Add your details", () => ["Fill in name, number and address (made-up is fine).", "Tap <b>Save details</b>, then tap <b>My home</b> at the top."], () => (Object.keys(S.profile).some((k) => S.profile[k]) && !ui.profEdit ? '[data-acct="home"]' : "#psave")],
@@ -263,20 +271,22 @@ const traceHTML = (steps) => `<div class="guide-card trace-side"><span class="ey
 function screenService(v, s) {
   const c = s.cat; setTitle(NAME[c]);
   const L = learned(c), B = makeBundle(L, c);
-  s.addons ??= Object.fromEntries(B.addons.map((a) => [a.label, true]));
+  s.addons ??= {};
   const chosenAdd = B.addons.filter((a) => s.addons[a.label]);
   v.innerHTML = `<div class="banner"><span>${ICON[c]}</span></div><h1 style="font-size:1.35rem">${NAME[c]}</h1><p class="small" style="margin-bottom:14px">✓ Remembers your home &nbsp;·&nbsp; ✓ You choose what to share</p>
   ${s.mixed ? `<div class="note amber">You also mentioned an old issue. Please report it with <b>Help</b> on your last booking, so it is fixed there and not paid for again.</div>` : ""}
-  ${L.visits ? `<div class="pkg personal"><div class="head"><h2>✨ Personalised</h2>${chosenAdd.length ? `<span class="pill-tag pt-more">Costs more</span>` : `<span class="pill-tag pt-free">Same price</span>`}</div>
-    <p class="small">Based on your feedback from ${L.visits > 1 ? `your last ${L.visits} bookings` : "your last booking"}. Everything in Regular, plus:</p>
-    ${B.focus.length ? `<h3>Extra focus <span class="pill-tag pt-free">No extra cost</span></h3><ul>${B.focus.map((f) => `<li>${esc(f.label)} <span class="why">· ${esc(f.why)}</span></li>`).join("")}</ul>` : ""}
-    ${B.addons.length ? `<h3>Add to your package</h3>${B.addons.map((a) => `<label class="addon"><input type="checkbox" data-add="${esc(a.label)}" ${s.addons[a.label] ? "checked" : ""}> ${esc(a.label)} <span class="why">· ${esc(a.why)}</span></label>`).join("")}<p class="small">Add-ons cost the usual add-on price, shown at checkout.</p>` : ""}
+  ${L.visits ? `<div class="pkg personal"><div class="head"><h2>✨ Personalised</h2><span class="pill-tag pt-free">Same price</span></div>
+    <p class="small">Based on your feedback from ${L.visits > 1 ? `your last ${L.visits} bookings` : "your last booking"}. Same tasks as Regular, in your order:</p>
+    ${B.focus.length ? `<h3>Put first (already in your package)</h3><ul>${B.focus.map((f) => `<li>${esc(f.label)} <span class="why">· ${esc(f.why)}</span></li>`).join("")}</ul>` : ""}
+    <p class="small">Same package, same price, same time. Only the order changes: tasks you flagged come first. No extra work is added.</p>
+    ${B.addons.length ? `<h3>Not in your package</h3><p class="small" style="margin:0 0 6px">${B.addons.map((a) => esc(a.label)).join(", ")}. If you want these, add them yourself at checkout as usual.</p>` : ""}
     ${B.expect.length ? `<h3>Set from your feedback</h3><ul>${B.expect.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     ${B.keep.length ? `<h3>Keep as before</h3><div class="tasks">${B.keep.map((k) => `<span class="task">✓ ${esc(k)}</span>`).join("")}</div>` : ""}
     ${B.care.length ? `<h3>Care for your home</h3><ul>${B.care.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     ${traceBox([["learn", `${L.visits} saved visit${L.visits > 1 ? "s" : ""}: ${L.keep.length} kept, ${L.focus.length + L.improving.length} need focus, ${L.scope.length} outside package`], ["make_bundle", `${B.focus.length} focus (no extra cost), ${B.expect.length} expectation${B.expect.length === 1 ? "" : "s"}, ${B.addons.length} add-on${B.addons.length === 1 ? "" : "s"}, ${B.care.length} care note${B.care.length === 1 ? "" : "s"}`]])}
     <button class="btn amber block" data-pick="personal">Choose personalised</button></div>
-  <button class="btn alt block" id="notneeded" style="margin-bottom:12px">Not needed right now</button>` :
+  <button class="btn alt block" id="notneeded" style="margin-bottom:12px">Not needed right now</button>
+  <p class="small" style="text-align:center">Complaints and refunds work as usual through Help. Nothing is booked automatically.</p>` :
     `<div class="note amber">✨ After your first ${CATEGORIES[c].label.toLowerCase()} cleaning, tell us what was covered. Your next package will be personalised here.</div>`}
   <div class="pkg"><div class="head"><h2>Regular</h2><span class="pill-tag pt-slate">Usual price</span></div>
     <div class="tasks">${B.standard.map((t) => `<span class="task">${esc(t)}</span>`).join("")}</div>
@@ -379,7 +389,7 @@ function startFeedback(id) {
   const b = S.bookings.find((x) => x.id === id);
   const tasks = taskList(b.category).map((a) => a.id);
   (b.addons || []).forEach((lab) => { const a = CATEGORIES[b.category].areas.find((x) => x.label === lab); if (a && !tasks.includes(a.id)) tasks.push(a.id); });
-  b.visit ||= { tasks, ticks: Object.fromEntries(tasks.map((t) => [t, "good"])), labels: {}, added: [], damage: { level: "none", area: "" }, notes: "", better: [], betterText: "", photos: {}, record: null, next: null, rating: null, submitted: false };
+  b.visit ||= { tasks, ticks: {}, labels: {}, added: [], damage: { level: "none", area: "" }, notes: "", better: [], betterText: "", photos: {}, record: null, next: null, rating: null, submitted: false };
   push("feedback", { id, step: 1 });
 }
 function screenFeedback(v, s) {
@@ -389,40 +399,48 @@ function screenFeedback(v, s) {
   const head = `<div class="stepname">Step ${s.step} of 3 · ${FSTEPS[s.step - 1]}</div><div class="progress"><span style="width:${(s.step * 100) / 3}%"></span></div>`;
   if (s.step === 1) {
     const all = [...f.tasks, ...f.added];
-    v.innerHTML = `<div class="opener"><b>Every clean, better than the last.</b> Untick anything that wasn't done. Your next cleaning will know what to focus on, at no extra cost. All done? Just tap Next.</div>
+    const left = all.filter((t) => !f.ticks[t]).length;
+    v.innerHTML = `<div class="opener"><b>Every clean, better than the last.</b> Tap each task to confirm if it was done. Your next cleaning will know what to put first, within your usual package.</div>
       <div class="done-banner"><div class="tick">✓</div><div><b>Service completed</b><span>${NAME[c]} · ${fmt(b.date)}</span></div></div>
       ${b.demo ? `<div class="chips demo-row"><span class="small" style="align-self:center;white-space:nowrap">Demo. Try another:</span>${ORDER.filter((k) => k !== c).map((k) => `<button class="chip" data-demo="${k}">${ICON[k]} ${CATEGORIES[k].label}</button>`).join("")}</div>` : ""}
       ${head}
-      <div class="card"><h2>Your record of this visit</h2><p class="small">What was covered? Everything is ticked. Untick what was not done. This record is yours; it is not a rating.</p>
-      <div class="cgrid">${all.map((t) => { const on = f.ticks[t] === "good" || f.ticks[t] === "partly"; return `<label class="crow ${on ? "" : "off"}"><input type="checkbox" data-cb="${t}" ${on ? "checked" : ""}><span>${esc(labelOf(c, t, b))}</span>${f.added.includes(t) ? `<span class="new-tag">added</span>` : ""}</label>`; }).join("")}</div>
-      ${all.some((t) => !(f.ticks[t] === "good" || f.ticks[t] === "partly")) ? `<div class="notdone"><span class="small">Not done. Was it outside your package?</span>${all.filter((t) => !(f.ticks[t] === "good" || f.ticks[t] === "partly")).map((t) => `<div class="mini-row"><b>${esc(labelOf(c, t, b))}</b><button class="mini" data-nip="${t}" aria-pressed="${f.ticks[t] === "not_in_package"}">Not in my package</button>${f.added.includes(t) ? `<button class="x" data-rm="${t}">remove</button>` : ""}</div>`).join("")}</div>` : ""}</div>
+      <div class="card"><h2>Your record of this visit</h2><p class="small">Nothing counts until you confirm it. Tap a task once for <b>✓ Done</b>, again for <b>✕ Not done</b>. This record is yours; it is not a rating.</p>
+      <div class="cgrid">${all.map((t) => { const st = f.ticks[t]; const ok = st === "good" || st === "partly", no = st && !ok; return `<button class="crow ct ${ok ? "is-done" : no ? "off" : "unset"}" data-ct="${t}"><span class="mark">${ok ? "✓" : no ? "✕" : "○"}</span><span>${esc(labelOf(c, t, b))}</span>${f.added.includes(t) ? `<span class="new-tag">added</span>` : ""}</button>`; }).join("")}</div>
+      ${left ? `<button class="x" id="allDone" style="margin-top:10px;color:var(--purple)">Mark the other ${left} as done</button>` : ""}
+      ${all.some((t) => f.ticks[t] && !(f.ticks[t] === "good" || f.ticks[t] === "partly")) ? `<div class="notdone"><span class="small">Not done. Was it outside your package?</span>${all.filter((t) => f.ticks[t] && !(f.ticks[t] === "good" || f.ticks[t] === "partly")).map((t) => `<div class="mini-row"><b>${esc(labelOf(c, t, b))}</b><button class="mini" data-nip="${t}" aria-pressed="${f.ticks[t] === "not_in_package"}">Not in my package</button>${f.added.includes(t) ? `<button class="x" data-rm="${t}">remove</button>` : ""}</div>`).join("")}</div>` : ""}</div>
       <div class="card"><div class="q"><label class="lab" for="nt">Others (optional)</label><textarea id="nt" maxlength="1000" placeholder="e.g. They forgot to clean the ceiling. Floor was spotless.">${esc(f.notes)}</textarea></div>
       <div id="aiAdd"></div>
       <div class="q"><span class="lab">Before and after photos (optional)</span><div class="photos small-ph">${["before", "after"].map((k) => `<div class="slot">${f.photos[k] ? `<div><img src="${f.photos[k]}" alt="${k} photo"><button class="x" data-px="${k}">Remove</button></div>` : `<label>📷 Add ${k}<input type="file" accept="image/*" data-ph="${k}" hidden></label>`}</div>`).join("")}</div></div>
       </div>
       <div class="card better"><h2>Would you like to help us with what could have been better?</h2><p class="small">Optional. Pick any that apply. CleanProof sets these as expectations for your next booking.</p>
-      <div class="chips">${BETTER.map((g) => { const n = g.opts.filter(([id]) => f.better.includes(id)).length; return `<button class="chip grp" data-bg="${g.id}" aria-pressed="${ui.betterOpen === g.id}">${g.label}${n ? ` <span class="cnt">${n}</span>` : ""}</button>`; }).join("")}</div>
+      <div class="chips">${BETTER.filter((g) => g.id !== "damage").map((g) => { const n = g.opts.filter(([id]) => f.better.includes(id)).length; return `<button class="chip grp" data-bg="${g.id}" aria-pressed="${ui.betterOpen === g.id}">${g.label}${n ? ` <span class="cnt">${n}</span>` : ""}</button>`; }).join("")}</div>
       ${ui.betterOpen ? `<div class="sub-opts">${BETTER.find((g) => g.id === ui.betterOpen).opts.map(([id, l]) => `<button class="chip" data-bo="${id}" aria-pressed="${f.better.includes(id)}">${l}</button>`).join("")}</div>` : ""}
-      ${f.better.some((id) => betterInfo(id)?.group === "damage") ? `<select id="da" style="margin-top:10px"><option value="">What was damaged?</option>${all.map((t) => `<option value="${t}" ${f.damage.area === t ? "selected" : ""}>${esc(labelOf(c, t, b))}</option>`).join("")}<option value="_other" ${f.damage.area === "_other" ? "selected" : ""}>Something else</option></select>${f.better.includes("broken") ? `<p class="small" style="margin:8px 0 0">For serious damage, please also report it using Help on this booking in the app.</p>` : ""}` : ""}
       <div class="q" style="margin:12px 0 0"><label class="lab" for="bt">Anything else that could be better? (optional)</label><textarea id="bt" maxlength="800" placeholder="e.g. The product smelled very strong and he couldn't reach the ceiling.">${esc(f.betterText)}</textarea></div>
       <div id="aiBetter"></div></div>
-      <div class="sticky"><button class="btn violet block" id="next1">Next</button></div>`;
+      <div class="card"><h2>Was anything damaged?</h2>
+      <div class="chips"><button class="chip" data-dmg="no" aria-pressed="${f.damage.level === "none"}">No</button><button class="chip" data-dmg="yes" aria-pressed="${f.damage.level !== "none"}">Yes</button></div>
+      ${f.damage.level !== "none" ? `<select id="da" style="margin-top:10px"><option value="">What was damaged?</option>${all.map((t) => `<option value="${t}" ${f.damage.area === t ? "selected" : ""}>${esc(labelOf(c, t, b))}</option>`).join("")}<option value="_other" ${f.damage.area === "_other" ? "selected" : ""}>Something else</option></select>
+        <div class="note rose" style="margin-top:10px">Damage is a complaint, so it goes through <b>Help</b> on this booking, the usual complaint and refund path. It is not added to your preferences or your next booking.</div>` : ""}</div>
+      <div class="sticky"><button class="btn violet block" id="next1" ${left ? "disabled" : ""}>${left ? `Confirm ${left} more task${left > 1 ? "s" : ""}` : "Next"}</button></div>`;
     const nt = $("#nt");
     const scan = () => {
       f.notes = nt.value;
       const found = extraMissedItems(f.notes, c).filter((x) => !all.includes(x.id));
+      if (!$("#aiAdd") || !nt.isConnected) return;
       $("#aiAdd").innerHTML = found.length ? `<div class="ask"><p>From your note, these were not cleaned. Add them?</p><div class="chips">${found.map((x) => `<button class="chip" data-addx="${x.id}" data-l="${esc(x.label)}">+ ${esc(x.label)}</button>`).join("")}</div></div>` : "";
       $$("[data-addx]").forEach((x) => (x.onclick = () => { f.added.push(x.dataset.addx); f.labels[x.dataset.addx] = x.dataset.l; f.ticks[x.dataset.addx] = "missed"; f.record = null; save(); keepScroll(); }));
     };
     nt.oninput = () => { clearTimeout(scan.h); scan.h = setTimeout(scan, 300); };
     scan();
     const keep = () => { f.notes = nt.value; f.betterText = $("#bt").value; f.record = null; save(); keepScroll(); };
-    $$("[data-cb]", v).forEach((x) => (x.onchange = () => { f.ticks[x.dataset.cb] = x.checked ? "good" : "missed"; keep(); }));
+    $$("[data-ct]", v).forEach((x) => (x.onclick = () => { const t = x.dataset.ct, st = f.ticks[t]; if (!st) f.ticks[t] = "good"; else if (st === "good" || st === "partly") f.ticks[t] = "missed"; else delete f.ticks[t]; keep(); }));
+    $("#allDone") && ($("#allDone").onclick = () => { all.forEach((t) => { if (!f.ticks[t]) f.ticks[t] = "good"; }); keep(); });
     $$("[data-nip]", v).forEach((x) => (x.onclick = () => { const t = x.dataset.nip; f.ticks[t] = f.ticks[t] === "not_in_package" ? "missed" : "not_in_package"; keep(); }));
     $$("[data-rm]", v).forEach((x) => (x.onclick = () => { f.added = f.added.filter((t) => t !== x.dataset.rm); delete f.ticks[x.dataset.rm]; keep(); }));
     const bt = $("#bt");
-    const syncDamage = () => { const d = f.better.filter((id) => betterInfo(id)?.group === "damage"); f.damage.level = !d.length ? "none" : d.includes("broken") ? "serious" : "slight"; if (!d.length) f.damage.area = ""; };
-    const scanBetter = () => { f.betterText = bt.value; const fromText = analyseBetter([], f.betterText); $("#aiBetter").innerHTML = fromText.length ? `<div class="ask"><p>CleanProof understood:</p><ul class="list small">${fromText.map((e) => `<li>${esc(betterInfo(e.id).label)} → next time: ${esc(e.ask)}</li>`).join("")}</ul></div>` : ""; };
+    const syncDamage = () => {};
+    $$("[data-dmg]", v).forEach((x) => (x.onclick = () => { if (x.dataset.dmg === "no") f.damage = { level: "none", area: "" }; else f.damage.level = "slight"; keep(); }));
+    const scanBetter = () => { if (!bt.isConnected || !$("#aiBetter")) return; f.betterText = bt.value; const fromText = analyseBetter([], f.betterText); $("#aiBetter").innerHTML = fromText.length ? `<div class="ask"><p>CleanProof understood:</p><ul class="list small">${fromText.map((e) => `<li>${esc(betterInfo(e.id).label)} → next time: ${esc(e.ask)}</li>`).join("")}</ul></div>` : ""; };
     bt.oninput = () => { clearTimeout(scanBetter.h); scanBetter.h = setTimeout(scanBetter, 300); };
     scanBetter();
     const keep2 = () => { f.notes = nt.value; f.betterText = bt.value; f.record = null; save(); keepScroll(); };
@@ -446,6 +464,7 @@ function screenFeedback(v, s) {
     const opts = ["good", "partly", "missed", "remains", "not_in_package", "damage"];
     v.innerHTML = `${head}<div class="ai-box"><h3>What we understood</h3><ul>${r.summary.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <p class="small" style="margin:8px 0 0">${r.usedModel ? "Read by rules and the AI model on this phone." : "Read by CleanProof's rules."} ${ai.state !== "ready" ? `<button class="x" id="loadAI" style="color:var(--violet)">${ai.state === "loading" ? `AI model ${ai.pct}%…` : "Read with the AI model too"}</button>` : ""}</p></div>
+      ${chainBox(b)}
       ${expectBox(b)}
       ${betterBox(b)}
       ${r.questions.map((q, i) => r.answered?.[i] ? "" : `<div class="ask"><p>${esc(q.text)}</p><div class="chips">${q.options.map((o, j) => `<button class="chip" data-ans="${i}" data-j="${j}">${esc(o)}</button>`).join("")}</div></div>`).join("")}
@@ -459,6 +478,8 @@ function screenFeedback(v, s) {
     $$("[data-days]", v).forEach((x) => (x.onclick = () => { const d = +x.dataset.days; f.next = d ? { days: d, date: addDays(b.date, d) } : { days: 0, date: null, none: true }; save(); keepScroll(); }));
     $$("[data-fix]", v).forEach((x) => (x.onchange = () => { const it = r.findings[+x.dataset.fix]; it.outcome = x.value; it.kind = KIND[x.value]; it.source = "you"; resummarise(r); f.next = null; save(); keepScroll(); }));
     $$("[data-ans]", v).forEach((x) => (x.onclick = () => answerQ(b, +x.dataset.ans, +x.dataset.j)));
+    $$("[data-cf]", v).forEach((x) => (x.onclick = () => { (r.confirmed ||= {})[+x.dataset.cf] = true; save(); keepScroll(); }));
+    $$("[data-cx]", v).forEach((x) => (x.onclick = () => { const d = $("details.card", v); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } }));
     $("#loadAI") && ($("#loadAI").onclick = () => { ui.useAI = true; loadAI().then(async () => { await runAnalysis(b); toast("Read again with the AI model."); render(); }).catch(() => { ui.useAI = false; toast("The AI model could not load here. Rules still work."); render(); }); render(); });
     $("#ics") && ($("#ics").onclick = () => ics(b));
     $("#b3").onclick = () => { s.step = 1; render(); };
@@ -474,6 +495,19 @@ function screenFeedback(v, s) {
     $("#b4").onclick = () => { s.step = 2; render(); };
     $("#sub").onclick = () => { f.submitted = true; S.bookings.filter((x) => x.status === "upcoming" && x.category === c).forEach((x) => (x.brief = makeBrief(c, x))); save(); ui.stack = [{ name: "record", id: b.id, fresh: true }]; render(); $("#view").scrollTop = 0; };
   }
+}
+// The AI step made visible: what you wrote -> what the AI read -> scope check -> you confirm.
+function chainBox(b) {
+  const f = b.visit, r = f.record, c = b.category;
+  const items = r.findings.filter((x) => x.quotes?.length && /note|AI/.test(x.source || ""));
+  if (!items.length) return "";
+  r.confirmed ||= {};
+  const inPkg = (x) => { const a = CATEGORIES[c].areas.find((y) => y.id === x.area); return f.tasks.includes(x.area) || (a && !a.extra); };
+  return `<div class="card chain"><h3>How your note was read</h3>${items.map((x) => { const i = r.findings.indexOf(x); return `<div class="link">
+    <div><span class="k">You wrote</span> "${esc(x.quotes[0].replace(/[.!]+$/, ""))}"</div>
+    <div><span class="k">AI read</span> ${esc(x.label)}: ${OUTCOME_LABEL[x.outcome].toLowerCase()} <span class="small">(${r.usedModel ? "rules + in-browser model" : "rules"})</span></div>
+    <div><span class="k">Scope</span> ${x.outcome === "damage" ? "Damage: goes to Help, not your next booking" : inPkg(x) ? "In your package" : "Not in your package: listed only"}</div>
+    <div class="row-c">${r.confirmed[i] ? `<span class="ok">✓ You confirmed</span>` : `<button class="mini" data-cf="${i}">✓ Right</button><button class="mini" data-cx="${i}">Change</button>`}</div></div>`; }).join("")}</div>`;
 }
 function betterBox(b) {
   const e = b.visit.record?.better || [];
@@ -508,7 +542,7 @@ async function runAnalysis(b) {
   f.record = analyseVisit(visit, { model });
   f.record.findings.forEach((x) => { if (f.labels[x.area]) x.label = f.labels[x.area]; });
   f.record.summary = summarise(f.record.findings, f.record.flags);
-  f.record.better = analyseBetter(f.better || [], f.betterText || "");
+  f.record.better = analyseBetter(f.better || [], f.betterText || "").filter((e) => betterInfo(e.id)?.group !== "damage");
   if (f.record.better.length) f.record.summary.push(`For next time: ${f.record.better.length} expectation${f.record.better.length > 1 ? "s" : ""} set from your feedback (${f.record.better.slice(0, 2).map((e) => betterInfo(e.id).label.toLowerCase()).join(", ")}${f.record.better.length > 2 ? "…" : ""}).`);
   f.record.answered = {}; f.record.usedModel = !!model; f.next = null;
   save();
@@ -541,7 +575,7 @@ function screenRecord(v, s) {
   const f = b.visit, r = f.record, c = b.category; setTitle(s.fresh ? "Thank you" : "Visit record");
   const B = makeBundle(learned(c), c);
   const groups = [["Covered", (x) => x.outcome === "good", "pt-free"], ["Partly", (x) => x.outcome === "partly" || x.outcome === "remains", "pt-amber"], ["Not covered", (x) => x.outcome === "missed" || x.outcome === "damage", "pt-more"], ["Not in package", (x) => x.outcome === "not_in_package", "pt-blue"]];
-  v.innerHTML = `${s.fresh ? `<div class="done-hero"><div class="big">✓</div><h1>Thanks! Your next visit is personalised</h1><p class="muted">${B.focus.length ? `${B.focus.length} focus area${B.focus.length > 1 ? "s" : ""}` : "Same standard as this time"}${B.addons.length ? ` and ${B.addons.length} suggested add-on${B.addons.length > 1 ? "s" : ""}` : ""}, saved for your next ${CATEGORIES[c].label.toLowerCase()} cleaning.</p></div>` : ""}
+  v.innerHTML = `${s.fresh ? `<div class="done-hero"><div class="big">✓</div><h1>Thanks! Your next visit is personalised</h1><p class="muted">${B.focus.length ? `${B.focus.length} focus area${B.focus.length > 1 ? "s" : ""}` :  "Same standard as this time"}${B.addons.length ? ` (${B.addons.length} outside your package, listed only)` : ""}, saved for your next ${CATEGORIES[c].label.toLowerCase()} cleaning.</p></div>` : ""}
   <div class="card"><div class="bk"><span class="ic c-${c}">${ICON[c]}</span><div class="info"><b>${NAME[c]}</b><span class="small">${fmt(b.date)}${f.rating?.stars ? ` · <span class="stars">${stars(f.rating.stars)}</span>` : ""}</span></div></div></div>
   ${groups.map(([t, fn, cls]) => { const xs = r.findings.filter(fn); return xs.length ? `<div class="card"><h3><span class="pill-tag ${cls}">${t}</span> <span class="small">${xs.length}</span></h3><div class="tasks">${xs.map((x) => `<span class="task">${esc(x.label)}${x.outcome === "damage" ? " · damaged" : x.outcome === "remains" ? " · marks remain" : ""}</span>`).join("")}</div></div>` : ""; }).join("")}
   ${f.photos?.before || f.photos?.after ? `<div class="photos" style="margin-bottom:12px">${["before", "after"].map((k) => f.photos[k] ? `<div class="slot"><div><img src="${f.photos[k]}" alt="${k} photo"><span class="small">${k}</span></div></div>` : "").join("")}</div>` : ""}
