@@ -44,7 +44,7 @@ On a laptop: the left panel lists every tab and feature; the phone sits in the m
 No booking, no messages to the company or professionals, no account access, no scraping, no discounts or price changes, no change to ratings or how professionals are managed, no chemical advice, no photo analysis.
 
 ## Evidence
-Problem evidence comes from the [UC Discovery Engine](https://gangulapallavi.github.io/UC-Discovery-Engine-NL/). The sample home is made up and labelled as such.
+Problem evidence comes from the [UC Discovery Engine](https://productprg.github.io/UC-Discovery-Engine-NL/). The sample home is made up and labelled as such.
 
 ## Run locally
 ```
