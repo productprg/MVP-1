@@ -145,14 +145,19 @@ function renderGuide() {
   if (ti >= 0) { const t = TOUR[ti]; title = t[1]; taps = t[2](); target = t[3](); }
   else { const x = TOUR_EXTRA[key] || ["", [], null]; [title, taps, target] = x; }
   const g = GUIDE[key] || GUIDE[key.split("_")[0]] || GUIDE[key.replace("_fresh", "")] || null;
-  el.innerHTML = `<span class="eyebrow">How to use it${ti >= 0 ? ` · step ${ti + 1} of ${TOUR.length}` : ""}</span>
+  const acct = key.startsWith("account") ? `<div class="guide-card acct-feat"><span class="eyebrow">In Account</span><ul>
+      <li><b>Profile</b>: name, number, address. Fill in, tap <b>Save</b>; pencil to edit.</li>
+      <li><b>My home</b>: pick a room, tap what your floors, walls and furniture are made of, tap <b>Save</b>. Helps the right products come.</li>
+      <li><b>Things I noticed</b> (in My home): note a leaking tap or AC issue for later. Nothing is booked.</li>
+      <li><b>What works</b>: what was learned from your visits. Pencil to remove anything wrong.</li></ul></div>` : "";
+  el.innerHTML = `<span class="eyebrow">On this screen</span>
     <div class="tap-card"><h3>${title}</h3><ol>${taps.map((t) => `<li>${t}</li>`).join("")}</ol></div>
-    ${WHY[key] ? `<p class="why-line"><b>Why:</b> ${WHY[key]}</p>` : ""}
+    ${WHY[key] ? `<p class="why-line"><b>Use:</b> ${WHY[key]}</p>` : ""}
+    ${acct}
     <details class="more" ${ui.details ? "open" : ""}><summary>Show details</summary>
     ${g ? `<div class="guide-card"><span class="eyebrow">What this screen does</span><p>${g[2]}</p><p class="why"><b>Why it's here:</b> ${g[3]}</p></div>` : ""}
     ${lastTrace ? traceHTML(key === "next" ? lastTrace.filter((t) => t[0] !== "suggest_next") : lastTrace) : ""}
-    ${guardHTML()}</details>
-    <ol class="tour">${TOUR.map((t, k) => `<li class="${k === ti ? "on" : k < ti ? "done" : ""}">${t[1]}</li>`).join("")}</ol>`;
+    ${guardHTML()}</details>`;
   const md = el.querySelector("details.more"); if (md) md.ontoggle = () => (ui.details = md.open);
   $$(".tour-target").forEach((e) => e.classList.remove("tour-target"));
   if (target && matchMedia("(min-width: 861px)").matches) { const t = $(target); if (t) t.classList.add("tour-target"); }
