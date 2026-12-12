@@ -137,9 +137,13 @@ function guardHTML() {
     <div class="gm"><span>Bundle "Not needed"</span><b>${g.bundleNone || 0}</b></div>
     <p class="small" style="margin:6px 0 0">A high "Not needed" rate means CleanProof is pushing too hard.</p></div>`;
 }
+const doneSteps = [];
+let lastKey = null;
 function renderGuide() {
   const el = $("#guide"); if (!el) return;
   const key = guideKey();
+  if (lastKey && lastKey !== key) { const t = TOUR.find((x) => x[0] === lastKey); if (t && !doneSteps.includes(t[1])) doneSteps.push(t[1]); }
+  lastKey = key;
   const ti = TOUR.findIndex((t) => t[0] === key);
   let title, taps, target;
   if (ti >= 0) { const t = TOUR[ti]; title = t[1]; taps = t[2](); target = t[3](); }
@@ -150,14 +154,16 @@ function renderGuide() {
       <li><b>My home</b>: pick a room, tap what your floors, walls and furniture are made of, tap <b>Save</b>. Helps the right products come.</li>
       <li><b>Things I noticed</b> (in My home): note a leaking tap or AC issue for later. Nothing is booked.</li>
       <li><b>What works</b>: what was learned from your visits. Pencil to remove anything wrong.</li></ul></div>` : "";
-  el.innerHTML = `<span class="eyebrow">On this screen</span>
+  const doneHTML = doneSteps.length ? `<div class="done-list"><span class="eyebrow">Done so far</span><ul>${doneSteps.map((d) => `<li>✓ ${d}</li>`).join("")}</ul></div>` : "";
+  el.innerHTML = `<span class="eyebrow">On this screen · follow these steps</span>
     <div class="tap-card"><h3>${title}</h3><ol>${taps.map((t) => `<li>${t}</li>`).join("")}</ol></div>
     ${WHY[key] ? `<p class="why-line"><b>Use:</b> ${WHY[key]}</p>` : ""}
     ${acct}
     <details class="more" ${ui.details ? "open" : ""}><summary>Show details</summary>
     ${g ? `<div class="guide-card"><span class="eyebrow">What this screen does</span><p>${g[2]}</p><p class="why"><b>Why it's here:</b> ${g[3]}</p></div>` : ""}
     ${lastTrace ? traceHTML(key === "next" ? lastTrace.filter((t) => t[0] !== "suggest_next") : lastTrace) : ""}
-    ${guardHTML()}</details>`;
+    ${guardHTML()}</details>
+    ${doneHTML}`;
   const md = el.querySelector("details.more"); if (md) md.ontoggle = () => (ui.details = md.open);
   $$(".tour-target").forEach((e) => e.classList.remove("tour-target"));
   if (target && matchMedia("(min-width: 861px)").matches) { const t = $(target); if (t) t.classList.add("tour-target"); }

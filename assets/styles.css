@@ -404,3 +404,4 @@ ul.noticed li div { display: flex; flex-direction: column; gap: 2px; }
 details.more { margin-bottom: 12px; }
 details.more[open] summary { margin-bottom: 8px; }
 .acct-feat ul { margin: 6px 0 0; padding-left: 18px; font-size: .86rem; } .acct-feat li { margin-bottom: 6px; }
+.done-list ul { list-style: none; padding: 0; margin: 6px 0 12px; font-size: .86rem; } .done-list li { color: var(--green); padding: 2px 0; }
