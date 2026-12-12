@@ -91,7 +91,7 @@ const GUIDE = {
 };
 // Guided tour: what to tap next on each screen, and which element to highlight in the phone.
 const TOUR = [
-  ["done", "Fill your record", (st) => ["Tap each task: once for <b>✓ Done</b>, twice for <b>✕ Not done</b> (or <b>Mark the other … as done</b>). Type missed items under <b>Others</b>.", "Optional: <b>What could have been better?</b> and <b>Was anything damaged?</b>", "Tap <b>Next</b>."], () => "#next1"],
+  ["done", "Fill your record", (st) => ["Tap each task: once for <b>✓ Done</b>, twice for <b>✕ Not done</b>, three times for <b>? Not checked</b> (or <b>Mark the other … as done</b>). Type missed items under <b>Others</b>.", "Optional: <b>What could have been better?</b> and <b>Was anything damaged?</b>", "Tap <b>Next</b>."], () => "#next1"],
   ["next", "Pick the next booking date", () => { const sn = (lastTrace || []).find((t) => t[0] === "suggest_next"); return ["Read <b>What we understood</b>. Under <b>How your note was read</b>, tap <b>✓ Right</b> or <b>Change</b>.", `Keep the suggested date, pick 30, 45 or 60 days, or tap <b>Not needed</b>.${sn ? `<span class="why-date"><b>Why ${esc(sn[1])}:</b> ${esc(sn[2] || "")}<br>Rule: many missed → 30 days, some → 45, none → 60.</span>` : ""}`, "Tap <b>Next</b>."]; }, () => "#n3"],
   ["rate", "Rate your service", () => ["This is the app's usual rating, unchanged. Tap the <b>stars</b>.", "Tap <b>Submit</b>."], () => (S.bookings.some((b) => b.visit?.rating?.stars && !b.visit.submitted) ? "#sub" : ".starpick")],
   ["record_fresh", "See your record", () => ["Your next visit is now personalised.", "Tap <b>Account</b> at the bottom to add your details and your home."], () => '[data-tab="account"]'],
@@ -404,10 +404,10 @@ function screenFeedback(v, s) {
       <div class="done-banner"><div class="tick">✓</div><div><b>Service completed</b><span>${NAME[c]} · ${fmt(b.date)}</span></div></div>
       ${b.demo ? `<div class="chips demo-row"><span class="small" style="align-self:center;white-space:nowrap">Demo. Try another:</span>${ORDER.filter((k) => k !== c).map((k) => `<button class="chip" data-demo="${k}">${ICON[k]} ${CATEGORIES[k].label}</button>`).join("")}</div>` : ""}
       ${head}
-      <div class="card"><h2>Your record of this visit</h2><p class="small">Nothing counts until you confirm it. Tap a task once for <b>✓ Done</b>, again for <b>✕ Not done</b>. This record is yours; it is not a rating.</p>
-      <div class="cgrid">${all.map((t) => { const st = f.ticks[t]; const ok = st === "good" || st === "partly", no = st && !ok; return `<button class="crow ct ${ok ? "is-done" : no ? "off" : "unset"}" data-ct="${t}"><span class="mark">${ok ? "✓" : no ? "✕" : "○"}</span><span>${esc(labelOf(c, t, b))}</span>${f.added.includes(t) ? `<span class="new-tag">added</span>` : ""}</button>`; }).join("")}</div>
+      <div class="card"><h2>Your record of this visit</h2><p class="small">Nothing counts until you confirm it. Tap a task once for <b>✓ Done</b>, twice for <b>✕ Not done</b>, three times for <b>? Not checked</b> if you didn't look. This record is yours; it is not a rating.</p>
+      <div class="cgrid">${all.map((t) => { const st = f.ticks[t]; const ok = st === "good" || st === "partly", nc = st === "unchecked", no = st && !ok && !nc; return `<button class="crow ct ${ok ? "is-done" : nc ? "nc" : no ? "off" : "unset"}" data-ct="${t}" title="${ok ? "Done" : nc ? "Not checked" : no ? "Not done" : "Not confirmed yet"}"><span class="mark">${ok ? "✓" : nc ? "?" : no ? "✕" : "○"}</span><span>${esc(labelOf(c, t, b))}</span>${f.added.includes(t) ? `<span class="new-tag">added</span>` : ""}</button>`; }).join("")}</div>
       ${left ? `<button class="x" id="allDone" style="margin-top:10px;color:var(--purple)">Mark the other ${left} as done</button>` : ""}
-      ${all.some((t) => f.ticks[t] && !(f.ticks[t] === "good" || f.ticks[t] === "partly")) ? `<div class="notdone"><span class="small">Not done. Was it outside your package?</span>${all.filter((t) => f.ticks[t] && !(f.ticks[t] === "good" || f.ticks[t] === "partly")).map((t) => `<div class="mini-row"><b>${esc(labelOf(c, t, b))}</b><button class="mini" data-nip="${t}" aria-pressed="${f.ticks[t] === "not_in_package"}">Not in my package</button>${f.added.includes(t) ? `<button class="x" data-rm="${t}">remove</button>` : ""}</div>`).join("")}</div>` : ""}</div>
+      ${all.some((t) => f.ticks[t] && f.ticks[t] !== "unchecked" && !(f.ticks[t] === "good" || f.ticks[t] === "partly")) ? `<div class="notdone"><span class="small">Not done. Was it outside your package?</span>${all.filter((t) => f.ticks[t] && f.ticks[t] !== "unchecked" && !(f.ticks[t] === "good" || f.ticks[t] === "partly")).map((t) => `<div class="mini-row"><b>${esc(labelOf(c, t, b))}</b><button class="mini" data-nip="${t}" aria-pressed="${f.ticks[t] === "not_in_package"}">Not in my package</button>${f.added.includes(t) ? `<button class="x" data-rm="${t}">remove</button>` : ""}</div>`).join("")}</div>` : ""}</div>
       <div class="card"><div class="q"><label class="lab" for="nt">Others (optional)</label><textarea id="nt" maxlength="1000" placeholder="e.g. They forgot to clean the ceiling. Floor was spotless.">${esc(f.notes)}</textarea></div>
       <div id="aiAdd"></div>
       <div class="q"><span class="lab">Before and after photos (optional)</span><div class="photos small-ph">${["before", "after"].map((k) => `<div class="slot">${f.photos[k] ? `<div><img src="${f.photos[k]}" alt="${k} photo"><button class="x" data-px="${k}">Remove</button></div>` : `<label>📷 Add ${k}<input type="file" accept="image/*" data-ph="${k}" hidden></label>`}</div>`).join("")}</div></div>
@@ -433,7 +433,7 @@ function screenFeedback(v, s) {
     nt.oninput = () => { clearTimeout(scan.h); scan.h = setTimeout(scan, 300); };
     scan();
     const keep = () => { f.notes = nt.value; f.betterText = $("#bt").value; f.record = null; save(); keepScroll(); };
-    $$("[data-ct]", v).forEach((x) => (x.onclick = () => { const t = x.dataset.ct, st = f.ticks[t]; if (!st) f.ticks[t] = "good"; else if (st === "good" || st === "partly") f.ticks[t] = "missed"; else delete f.ticks[t]; keep(); }));
+    $$("[data-ct]", v).forEach((x) => (x.onclick = () => { const t = x.dataset.ct, st = f.ticks[t]; if (!st) f.ticks[t] = "good"; else if (st === "good" || st === "partly") f.ticks[t] = "missed"; else if (st !== "unchecked") f.ticks[t] = "unchecked"; else delete f.ticks[t]; keep(); }));
     $("#allDone") && ($("#allDone").onclick = () => { all.forEach((t) => { if (!f.ticks[t]) f.ticks[t] = "good"; }); keep(); });
     $$("[data-nip]", v).forEach((x) => (x.onclick = () => { const t = x.dataset.nip; f.ticks[t] = f.ticks[t] === "not_in_package" ? "missed" : "not_in_package"; keep(); }));
     $$("[data-rm]", v).forEach((x) => (x.onclick = () => { f.added = f.added.filter((t) => t !== x.dataset.rm); delete f.ticks[x.dataset.rm]; keep(); }));
@@ -536,7 +536,8 @@ function resummarise(r) { r.summary = summarise(r.findings, r.flags); if (r.bett
 function keepScroll() { const y = $("#view").scrollTop; render(); $("#view").scrollTop = y; }
 async function runAnalysis(b) {
   const f = b.visit;
-  const visit = { category: b.category, ticks: f.ticks, labels: f.labels, notes: f.notes, damage: f.damage.area === "_other" ? { level: "none", area: "" } : { ...f.damage } };
+  const ticks = Object.fromEntries(Object.entries(f.ticks).filter(([, v]) => v !== "unchecked"));
+  const visit = { category: b.category, ticks, labels: f.labels, notes: f.notes, damage: f.damage.area === "_other" ? { level: "none", area: "" } : { ...f.damage } };
   let model = null;
   if (ui.useAI && aiStatus().state === "ready" && f.notes.trim()) { try { model = await readNotesWithAI(f.notes); } catch { model = null; } }
   f.record = analyseVisit(visit, { model });

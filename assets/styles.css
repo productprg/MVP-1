@@ -418,3 +418,4 @@ details.more[open] summary { margin-bottom: 8px; }
 .chain .k { display: inline-block; min-width: 70px; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--purple); }
 .chain .row-c { display: flex; gap: 6px; margin-top: 4px; }
 .chain .ok { color: var(--green); font-weight: 600; font-size: .82rem; }
+.cgrid .crow.ct.nc { color: var(--muted); } .cgrid .crow.ct.nc .mark { color: #b07d10; }
