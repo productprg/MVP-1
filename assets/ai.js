@@ -9,28 +9,36 @@ export const aiStatus = () => ({ state: st.state, pct: st.pct, error: st.error }
 export const onAI = (fn) => st.subs.add(fn);
 const emit = () => st.subs.forEach((f) => f(aiStatus()));
 
-export async function loadAI() {
-  if (st.pipe) return st.pipe;
+let loading = null;
+const timeout = (ms, msg) => new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms));
+// Loads once. Never loops: if the download stalls for 45 s (or the library can't be fetched in 30 s), it stops with a clear error.
+export function loadAI() {
+  if (st.pipe) return Promise.resolve(st.pipe);
+  if (loading) return loading;
   st.state = "loading"; st.pct = 0; st.error = null; emit();
-  try {
-    const { pipeline } = await import(TJS);
+  let last = Date.now(), timer;
+  const stall = new Promise((_, rej) => { timer = setInterval(() => { if (Date.now() - last > 45000) rej(new Error("The download stopped responding.")); }, 3000); });
+  const run = (async () => {
+    const { pipeline } = await Promise.race([import(TJS), timeout(30000, "The AI library could not be reached.")]);
     const files = {};
-    st.pipe = await pipeline("zero-shot-classification", MODEL_ID, {
+    return pipeline("zero-shot-classification", MODEL_ID, {
       dtype: "q8",
       progress_callback: (p) => {
+        last = Date.now();
         if (p.status === "progress" && p.total) {
           files[p.file] = [p.loaded, p.total];
           const [l, t] = Object.values(files).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]);
-          st.pct = Math.round((100 * l) / t); emit();
+          const pct = Math.round((100 * l) / t); if (pct !== st.pct) { st.pct = pct; emit(); }
         }
       },
     });
-    st.state = "ready"; emit();
-    return st.pipe;
-  } catch (e) {
-    st.state = "error"; st.error = String(e.message || e); emit();
-    throw e;
-  }
+  })();
+  loading = Promise.race([run, stall]).then((pipe) => {
+    clearInterval(timer); st.pipe = pipe; st.state = "ready"; loading = null; emit(); return pipe;
+  }, (e) => {
+    clearInterval(timer); st.state = "error"; st.error = String(e.message || e); loading = null; emit(); throw e;
+  });
+  return loading;
 }
 
 // Returns { clause: {outcome, score} } for each clause of the notes.

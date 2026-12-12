@@ -463,7 +463,7 @@ function screenFeedback(v, s) {
     const ai = aiStatus();
     const opts = ["good", "partly", "missed", "remains", "not_in_package", "damage"];
     v.innerHTML = `${head}<div class="ai-box"><h3>What we understood</h3><ul>${r.summary.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-      <p class="small" style="margin:8px 0 0">${r.usedModel ? "Read by rules and the AI model on this phone." : "Read by CleanProof's rules."} ${ai.state !== "ready" ? `<button class="x" id="loadAI" style="color:var(--violet)">${ai.state === "loading" ? `AI model ${ai.pct}%…` : "Read with the AI model too"}</button>` : ""}</p></div>
+      ${aiLine(f, r, ai)}</div>
       ${chainBox(b)}
       ${expectBox(b)}
       ${betterBox(b)}
@@ -480,7 +480,7 @@ function screenFeedback(v, s) {
     $$("[data-ans]", v).forEach((x) => (x.onclick = () => answerQ(b, +x.dataset.ans, +x.dataset.j)));
     $$("[data-cf]", v).forEach((x) => (x.onclick = () => { (r.confirmed ||= {})[+x.dataset.cf] = true; save(); keepScroll(); }));
     $$("[data-cx]", v).forEach((x) => (x.onclick = () => { const d = $("details.card", v); if (d) { d.open = true; d.scrollIntoView({ block: "center" }); } }));
-    $("#loadAI") && ($("#loadAI").onclick = () => { ui.useAI = true; loadAI().then(async () => { await runAnalysis(b); toast("Read again with the AI model."); render(); }).catch(() => { ui.useAI = false; toast("The AI model could not load here. Rules still work."); render(); }); render(); });
+    $("#loadAI") && ($("#loadAI").onclick = () => { ui.useAI = true; keepScroll(); loadAI().then(async () => { ui.aiReading = true; keepScroll(); await runAnalysis(b); ui.aiReading = false; toast("Read again with the AI model."); keepScroll(); }).catch(() => { ui.useAI = false; ui.aiReading = false; keepScroll(); }); });
     $("#ics") && ($("#ics").onclick = () => ics(b));
     $("#b3").onclick = () => { s.step = 1; render(); };
     $("#n3").onclick = () => { bump("dateShown"); if (f.next?.none) bump("dateNone"); s.step = 3; render(); $("#view").scrollTop = 0; };
@@ -497,6 +497,18 @@ function screenFeedback(v, s) {
   }
 }
 // The AI step made visible: what you wrote -> what the AI read -> scope check -> you confirm.
+// Optional in-browser AI model: clear states (off, downloading %, reading, done, could not load).
+function aiLine(f, r, ai) {
+  if (!f.notes.trim()) return `<p class="small" style="margin:8px 0 0">Read by CleanProof's rules. Write a note under Others to try the in-browser AI model.</p>`;
+  if (r.usedModel) {
+    const rows = Object.entries(r.modelOut || {});
+    return `<p class="small" style="margin:8px 0 0">✓ Read by the rules and the AI model running in this browser (DeBERTa-v3 xsmall).</p>${rows.length ? `<ul class="list small">${rows.map(([c, o]) => `<li>"${esc(c)}" → ${esc(o.outcome ? OUTCOME_LABEL[o.outcome] || o.outcome : "no task outcome")} <span class="muted">(${Math.round(o.score * 100)}% sure)</span></li>`).join("")}</ul>` : ""}`;
+  }
+  if (ai.state === "loading") return `<div class="ai-load"><span>Downloading the AI model to this browser… ${ai.pct}%</span><div class="bar"><i style="width:${ai.pct}%"></i></div><span class="small">About 40 MB, only the first time. Your note never leaves this phone.</span></div>`;
+  if (ui.aiReading) return `<p class="small" style="margin:8px 0 0">The AI model is reading your note…</p>`;
+  if (ai.state === "error") return `<p class="small" style="margin:8px 0 0;color:var(--rose)">The AI model could not load on this network or browser<span class="muted" title="${esc(ai.error || "")}"> (download blocked or too slow)</span>, so your note was read by the rules only. Nothing is lost. <button class="x" id="loadAI" style="color:var(--violet)">Try again</button></p>`;
+  return `<p class="small" style="margin:8px 0 0">Read by CleanProof's rules. <button class="x" id="loadAI" style="color:var(--violet)">Also read it with the in-browser AI model</button> <span class="muted">(about 40 MB, first time only)</span></p>`;
+}
 function chainBox(b) {
   const f = b.visit, r = f.record, c = b.category;
   const items = r.findings.filter((x) => x.quotes?.length && /note|AI/.test(x.source || ""));
@@ -541,6 +553,7 @@ async function runAnalysis(b) {
   let model = null;
   if (ui.useAI && aiStatus().state === "ready" && f.notes.trim()) { try { model = await readNotesWithAI(f.notes); } catch { model = null; } }
   f.record = analyseVisit(visit, { model });
+  f.record.modelOut = model || null;
   f.record.findings.forEach((x) => { if (f.labels[x.area]) x.label = f.labels[x.area]; });
   f.record.summary = summarise(f.record.findings, f.record.flags);
   f.record.better = analyseBetter(f.better || [], f.betterText || "").filter((e) => betterInfo(e.id)?.group !== "damage");
@@ -681,7 +694,7 @@ function tabAccount(v) {
   $("#wipe") && ($("#wipe").onclick = (e) => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Tap again to delete everything"; return; } localStorage.removeItem(KEY); S = blank(); ui.stack = []; toast("Everything deleted."); render(); });
   $("#sample") && ($("#sample").onclick = () => loadSample());
 }
-onAI(() => { const s = top(); if ((s?.name === "feedback" && s.step === 3)) keepScroll(); });
+onAI(() => { const s = top(); if (s?.name === "feedback" && s.step === 2) keepScroll(); });
 
 function noticedBlock() {
   const list = S.noticed || [];
