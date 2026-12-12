@@ -173,7 +173,7 @@ function renderGuide() {
     ${doneHTML}`;
   const md = el.querySelector("details.more"); if (md) md.ontoggle = () => (ui.details = md.open);
   $$(".tour-target").forEach((e) => e.classList.remove("tour-target"));
-  if (target && matchMedia("(min-width: 861px)").matches) { const t = $(target); if (t) t.classList.add("tour-target"); }
+  // No outline box: the selected tab already shows where the user is.
 }
 function consentBox() {
   if (S.consent !== null) return "";
@@ -187,12 +187,14 @@ function roomBlock(room, qs) {
   const ans = S.rooms[room.id] || {};
   const answered = qs.filter((q) => ans[q.id]);
   const editing = ui.edit[room.id] ?? answered.length === 0;
-  if (!editing) return `<div class="card-head"><h3>${room.icon || ""} ${room.label}</h3>${penBtn(`data-redit="${room.id}"`, `Edit ${room.label.toLowerCase()}`)}</div><div class="room-view">${qs.map((q) => `<div class="rv"><span>${q.q}</span><b>${ans[q.id] ? esc(ans[q.id]) : `<span class="muted">Not answered</span>`}</b></div>`).join("")}</div>`;
-  return `${qs.map((q) => `<div class="q"><span class="lab">${q.q}</span><div class="chips">${q.opts.map((o) => `<button class="chip" data-rq="${room.id}|${q.id}" data-o="${esc(o)}" aria-pressed="${ans[q.id] === o}">${o}</button>`).join("")}</div></div>`).join("")}
+  const shown = (q) => ans[q.id] === "Other" && ans[q.id + "_other"] ? `Other: ${ans[q.id + "_other"]}` : ans[q.id];
+  if (!editing) return `<div class="card-head"><h3>${room.icon || ""} ${room.label}</h3>${penBtn(`data-redit="${room.id}"`, `Edit ${room.label.toLowerCase()}`)}</div><div class="room-view">${qs.map((q) => `<div class="rv"><span>${q.q}</span><b>${ans[q.id] ? esc(shown(q)) : `<span class="muted">Not answered</span>`}</b></div>`).join("")}</div>`;
+  return `${qs.map((q) => `<div class="q"><span class="lab">${q.q}</span><div class="chips">${q.opts.map((o) => `<button class="chip" data-rq="${room.id}|${q.id}" data-o="${esc(o)}" aria-pressed="${ans[q.id] === o}">${o}</button>`).join("")}</div>${ans[q.id] === "Other" ? `<input type="text" class="other-in" data-ro="${room.id}|${q.id}" maxlength="60" placeholder="Type it, e.g. terrazzo" value="${esc(ans[q.id + "_other"] || "")}">` : ""}</div>`).join("")}
     <button class="btn violet block" data-rdone="${room.id}">Save</button>`;
 }
 function bindRooms(v) {
   $$("[data-rq]", v).forEach((x) => (x.onclick = () => { const [r, q] = x.dataset.rq.split("|"); const a = (S.rooms[r] ||= {}); a[q] = a[q] === x.dataset.o ? undefined : x.dataset.o; if (!a[q]) delete a[q]; ui.edit[r] = true; save(); keepScroll(); }));
+  $$("[data-ro]", v).forEach((x) => (x.oninput = () => { const [r, q] = x.dataset.ro.split("|"); (S.rooms[r] ||= {})[q + "_other"] = x.value.trim(); save(); }));
   $$("[data-rdone]", v).forEach((x) => (x.onclick = () => { ui.edit[x.dataset.rdone] = false; save(); toast("Saved."); keepScroll(); }));
   $$("[data-redit]", v).forEach((x) => (x.onclick = () => { ui.edit[x.dataset.redit] = true; keepScroll(); }));
 }

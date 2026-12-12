@@ -419,3 +419,5 @@ details.more[open] summary { margin-bottom: 8px; }
 .chain .row-c { display: flex; gap: 6px; margin-top: 4px; }
 .chain .ok { color: var(--green); font-weight: 600; font-size: .82rem; }
 .cgrid .crow.ct.nc { color: var(--muted); } .cgrid .crow.ct.nc .mark { color: #b07d10; }
+.other-in { margin-top: 8px; }
+.seg button[aria-pressed=true] { background: var(--purple); color: #fff; font-weight: 700; box-shadow: none; }

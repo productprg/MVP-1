@@ -545,15 +545,22 @@ export function compareExpectations(priorities = [], findings = [], labels = {})
 
 // ---------------- My Home: rooms and materials ----------------
 // Each question can feed the care rules through `to` (path in the service-shaped home object).
+const FLOOR_OPTS = ["Marble", "Granite", "Vitrified tiles", "Wooden or laminate", "Kota stone", "Mosaic"];
+const TILE_OPTS = ["Ceramic", "Vitrified", "Anti-skid", "Glass mosaic", "Natural stone", "No tiles", "Other"];
+const floorQ = (to, cats, extra = []) => ({ id: "floor", q: "Flooring type", opts: [...extra, ...FLOOR_OPTS, "Other"], to, cats });
+const tileQ = (cats) => ({ id: "tiles", q: "Tile type", opts: TILE_OPTS, cats });
 export const ROOMS = [
   { id: "bathroom", label: "Bathroom", icon: "🛁", qs: [
-    { id: "floor", q: "Floor", opts: ["Ceramic or vitrified tile", "Anti-skid tile", "Marble", "Granite or other stone", "Not sure"], to: "bathroom.floor", cats: ["bathroom", "home"] },
+    floorQ("bathroom.floor", ["bathroom", "home"]),
+    tileQ(["bathroom", "home"]),
     { id: "walls", q: "Walls", opts: ["Shiny tiles", "Matt or rough tiles", "Paint", "Stone", "Not sure"], to: "bathroom.walls", cats: ["bathroom", "home"] },
     { id: "taps", q: "Tap finish", opts: ["Shiny chrome", "Black, gold or coated", "Steel", "Not sure"], to: "bathroom.taps", cats: ["bathroom", "home"] },
     { id: "hard_water", q: "White hard-water marks?", opts: ["Yes", "No", "Not sure"], to: "bathroom.hard_water", cats: ["bathroom", "home"] },
     { id: "glass", q: "Glass shower partition?", opts: ["Yes", "No"], to: "bathroom.glass", cats: ["bathroom", "home"] },
   ] },
   { id: "kitchen", label: "Kitchen", icon: "🍳", qs: [
+    floorQ("home.kitchenfloor", ["kitchen", "home"]),
+    tileQ(["kitchen", "home"]),
     { id: "counter", q: "Countertop", opts: ["Granite", "Marble", "Quartz", "Steel", "Tile or laminate", "Not sure"], to: "kitchen.counter", cats: ["kitchen", "home"] },
     { id: "cabinets", q: "Cabinet doors", opts: ["Laminate", "Glossy acrylic", "Wood or veneer", "Painted", "Not sure"], to: "kitchen.cabinets", cats: ["kitchen", "home"] },
     { id: "sink", q: "Sink", opts: ["Steel", "Granite or quartz", "Ceramic"], cats: ["kitchen"] },
@@ -561,7 +568,8 @@ export const ROOMS = [
     { id: "oil", q: "Oily cooking", opts: ["Daily", "Sometimes", "Rarely"], to: "kitchen.oil", cats: ["kitchen", "home"] },
   ] },
   { id: "living", label: "Living room", icon: "🛋️", qs: [
-    { id: "floor", q: "Floor", opts: ["Vitrified tile", "Marble", "Wood or laminate", "Kota or mosaic stone", "Mixed"], to: "home.floor", cats: ["home"] },
+    floorQ("home.floor", ["home"]),
+    tileQ(["home"]),
     { id: "sofa_material", q: "Sofa material", opts: ["Fabric", "Velvet", "Leather", "Faux leather or rexine", "Suede", "No sofa"], to: "sofa.material", cats: ["sofa", "home"] },
     { id: "sofa_colour", q: "Sofa colour", opts: ["Light", "Dark", "Mixed or patterned"], to: "sofa.colour", cats: ["sofa"] },
     { id: "rug", q: "Rug or carpet", opts: ["Wool", "Synthetic", "Silk or hand-made", "No rug"], to: "carpet.material", cats: ["carpet", "home"] },
@@ -569,18 +577,21 @@ export const ROOMS = [
     { id: "furniture", q: "Furniture finish", opts: ["Polished wood", "Laminate", "Glass tops", "Metal", "Mixed"], to: "home.furniture", cats: ["home"] },
   ] },
   { id: "bedroom", label: "Bedroom", icon: "🛏️", qs: [
-    { id: "floor", q: "Floor", opts: ["Vitrified tile", "Marble", "Wood or laminate", "Carpet"], to: "home.bedfloor", cats: ["home"] },
+    floorQ("home.bedfloor", ["home"], ["Carpet"]),
+    tileQ(["home"]),
     { id: "mattress", q: "Mattress type", opts: ["Foam", "Spring", "Coir", "Not sure"], to: "mattress.type", cats: ["mattress"] },
     { id: "mattress_stains", q: "Old stains on the mattress?", opts: ["Yes", "No"], to: "mattress.stains", cats: ["mattress"] },
     { id: "wardrobe", q: "Wardrobe doors", opts: ["Laminate", "Wood", "Glossy", "Mirror"], to: "home.wardrobe", cats: ["home"] },
   ] },
   { id: "gym", label: "Gym", icon: "🏋️", qs: [
-    { id: "floor", q: "Floor", opts: ["Rubber mats", "Wood", "Tile", "No home gym"], to: "home.gymfloor", cats: ["home"] },
+    floorQ("home.gymfloor", ["home"], ["Rubber mats"]),
+    tileQ(["home"]),
     { id: "equipment", q: "Equipment", opts: ["Metal machines", "Padded benches", "Both", "None"], to: "home.gymgear", cats: ["home"] },
     { id: "mirror", q: "Mirror wall?", opts: ["Yes", "No"], cats: ["home"] },
   ] },
   { id: "balcony", label: "Balcony", icon: "🪴", qs: [
-    { id: "floor", q: "Floor", opts: ["Tile", "Stone", "Wooden deck", "Cement"], to: "home.balconyfloor", cats: ["home"] },
+    floorQ("home.balconyfloor", ["home"], ["Wooden deck", "Cement"]),
+    tileQ(["home"]),
     { id: "plants", q: "Plants?", opts: ["Yes", "No"], to: "home.plants", cats: ["home"] },
     { id: "railing", q: "Railing", opts: ["Iron", "Aluminium", "Glass"], to: "home.railing", cats: ["home"] },
   ] },
