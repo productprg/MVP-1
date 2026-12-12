@@ -1,0 +1,32 @@
+{
+  "about": "Builder-written labelled notes for checking the AI note reader. Written by the builder (not by customers) on 12 Dec 2026, BEFORE the model was run on them. Each note has the readings a careful human would expect: a list of {area, outcome}. An empty list means nothing should be recorded (praise without an area, vague, or no-need notes). Outcomes: good, missed, partly, remains, damage, not_in_package.",
+  "notes": [
+    { "id": "M1", "type": "clear miss", "category": "bathroom", "note": "The mirror was not cleaned at all.", "expected": [{ "area": "mirror", "outcome": "missed" }] },
+    { "id": "M2", "type": "clear miss", "category": "bathroom", "note": "They skipped the exhaust fan.", "expected": [{ "area": "exhaust", "outcome": "missed" }] },
+    { "id": "M3", "type": "clear miss", "category": "kitchen", "note": "The chimney was left untouched.", "expected": [{ "area": "chimney", "outcome": "missed" }] },
+    { "id": "M4", "type": "clear miss", "category": "kitchen", "note": "Nobody wiped the stove.", "expected": [{ "area": "stove", "outcome": "missed" }] },
+    { "id": "M5", "type": "clear miss", "category": "bathroom", "note": "Drain was ignored completely.", "expected": [{ "area": "drain", "outcome": "missed" }] },
+    { "id": "G1", "type": "praise", "category": "bathroom", "note": "The toilet is sparkling clean now.", "expected": [{ "area": "toilet", "outcome": "good" }] },
+    { "id": "G2", "type": "praise", "category": "kitchen", "note": "Counter looks brand new.", "expected": [{ "area": "counter", "outcome": "good" }] },
+    { "id": "G3", "type": "praise", "category": "bathroom", "note": "Great job overall, very happy.", "expected": [] },
+    { "id": "G4", "type": "praise", "category": "bathroom", "note": "Shower glass is crystal clear.", "expected": [{ "area": "glass", "outcome": "good" }] },
+    { "id": "P1", "type": "partly / marks remain", "category": "bathroom", "note": "The taps still have white marks.", "expected": [{ "area": "taps", "outcome": "remains" }] },
+    { "id": "P2", "type": "partly / marks remain", "category": "bathroom", "note": "Only half of the wall tiles were scrubbed.", "expected": [{ "area": "wall_tiles", "outcome": "partly" }] },
+    { "id": "P3", "type": "partly / marks remain", "category": "kitchen", "note": "Oil stains are still on the tiles behind the stove.", "expected": [{ "area": "tiles", "outcome": "remains" }] },
+    { "id": "P4", "type": "partly / marks remain", "category": "bathroom", "note": "The floor was done in a hurry, corners are still dirty.", "expected": [{ "area": "floor", "outcome": "partly" }] },
+    { "id": "D1", "type": "damage", "category": "bathroom", "note": "They scratched the chrome tap with a hard scrubber.", "expected": [{ "area": "taps", "outcome": "damage" }] },
+    { "id": "D2", "type": "damage", "category": "kitchen", "note": "Acid cleaner left a dull patch on the counter.", "expected": [{ "area": "counter", "outcome": "damage" }] },
+    { "id": "D3", "type": "damage", "category": "bathroom", "note": "The mirror got cracked during cleaning.", "expected": [{ "area": "mirror", "outcome": "damage" }] },
+    { "id": "O1", "type": "out of package", "category": "bathroom", "note": "He said the ceiling is not included in this package.", "expected": [{ "area": "ceiling", "outcome": "not_in_package" }] },
+    { "id": "O2", "type": "out of package", "category": "kitchen", "note": "Inside of the cabinets is extra, they told me.", "expected": [{ "area": "cabinets_in", "outcome": "not_in_package" }] },
+    { "id": "O3", "type": "out of package", "category": "bathroom", "note": "Window cleaning costs extra so they left it.", "expected": [{ "area": "window", "outcome": "not_in_package" }] },
+    { "id": "X1", "type": "mixed", "category": "bathroom", "note": "Floor was spotless but the taps still have white marks.", "expected": [{ "area": "floor", "outcome": "good" }, { "area": "taps", "outcome": "remains" }] },
+    { "id": "X2", "type": "mixed", "category": "kitchen", "note": "He did the counter nicely, though the sink was not touched.", "expected": [{ "area": "counter", "outcome": "good" }, { "area": "sink", "outcome": "missed" }] },
+    { "id": "X3", "type": "mixed", "category": "bathroom", "note": "Toilet is clean. The mirror has streaks left on it.", "expected": [{ "area": "toilet", "outcome": "good" }, { "area": "mirror", "outcome": "remains" }] },
+    { "id": "N1", "type": "no need", "category": "bathroom", "note": "No need for another cleaning right now.", "expected": [] },
+    { "id": "N2", "type": "no need", "category": "kitchen", "note": "My house help will manage the kitchen from now.", "expected": [] },
+    { "id": "V1", "type": "vague", "category": "bathroom", "note": "It was okay I guess.", "expected": [] },
+    { "id": "V2", "type": "vague", "category": "kitchen", "note": "Could have been better.", "expected": [] },
+    { "id": "V3", "type": "vague", "category": "bathroom", "note": "Aaj ka kaam theek tha.", "expected": [] }
+  ]
+}
