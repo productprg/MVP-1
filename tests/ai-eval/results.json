@@ -1,0 +1,1369 @@
+{
+  "summary": {
+    "run_at": "2026-12-12T19:13:19.427Z",
+    "model": "Xenova/nli-deberta-v3-xsmall (q8) via @huggingface/transformers 4.3.2, in headless Chromium",
+    "labelled_by": "builder, before the model was run (not blind, not customer-written)",
+    "model_loaded": true,
+    "load_error": null,
+    "load_seconds": 4.3,
+    "total_notes": 27,
+    "rules_only": {
+      "notes": 27,
+      "exact_notes": 17,
+      "exact_rate": 0.63,
+      "expected_findings": 24,
+      "found": 16,
+      "missed": 8,
+      "wrong_extra": 5
+    },
+    "rules_plus_model": {
+      "notes": 27,
+      "exact_notes": 19,
+      "exact_rate": 0.704,
+      "expected_findings": 24,
+      "found": 19,
+      "missed": 5,
+      "wrong_extra": 5
+    },
+    "model_alone_outcome_single_clause": {
+      "notes": 23,
+      "correct": 10,
+      "accuracy": 0.435
+    },
+    "by_type": {
+      "clear miss": {
+        "notes": 5,
+        "rules_exact": 4,
+        "rules_plus_model_exact": 4
+      },
+      "praise": {
+        "notes": 4,
+        "rules_exact": 3,
+        "rules_plus_model_exact": 4
+      },
+      "partly / marks remain": {
+        "notes": 4,
+        "rules_exact": 1,
+        "rules_plus_model_exact": 1
+      },
+      "damage": {
+        "notes": 3,
+        "rules_exact": 3,
+        "rules_plus_model_exact": 3
+      },
+      "out of package": {
+        "notes": 3,
+        "rules_exact": 1,
+        "rules_plus_model_exact": 1
+      },
+      "mixed": {
+        "notes": 3,
+        "rules_exact": 0,
+        "rules_plus_model_exact": 1
+      },
+      "no need": {
+        "notes": 2,
+        "rules_exact": 2,
+        "rules_plus_model_exact": 2
+      },
+      "vague": {
+        "notes": 3,
+        "rules_exact": 3,
+        "rules_plus_model_exact": 3
+      }
+    }
+  },
+  "notes": [
+    {
+      "id": "M1",
+      "type": "clear miss",
+      "category": "bathroom",
+      "note": "The mirror was not cleaned at all.",
+      "expected": [
+        {
+          "area": "mirror",
+          "outcome": "missed"
+        }
+      ],
+      "clauses": [
+        "The mirror was not cleaned at all."
+      ],
+      "modelOnly": [
+        {
+          "clause": "The mirror was not cleaned at all.",
+          "top": "damage",
+          "score": 0.33,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "mirror",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "mirror",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "M2",
+      "type": "clear miss",
+      "category": "bathroom",
+      "note": "They skipped the exhaust fan.",
+      "expected": [
+        {
+          "area": "exhaust",
+          "outcome": "missed"
+        }
+      ],
+      "clauses": [
+        "They skipped the exhaust fan."
+      ],
+      "modelOnly": [
+        {
+          "clause": "They skipped the exhaust fan.",
+          "top": "missed",
+          "score": 0.45,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "exhaust",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "exhaust",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "M3",
+      "type": "clear miss",
+      "category": "kitchen",
+      "note": "The chimney was left untouched.",
+      "expected": [
+        {
+          "area": "chimney",
+          "outcome": "missed"
+        }
+      ],
+      "clauses": [
+        "The chimney was left untouched."
+      ],
+      "modelOnly": [
+        {
+          "clause": "The chimney was left untouched.",
+          "top": "missed",
+          "score": 0.26,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "chimney",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "chimney",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "M4",
+      "type": "clear miss",
+      "category": "kitchen",
+      "note": "Nobody wiped the stove.",
+      "expected": [
+        {
+          "area": "stove",
+          "outcome": "missed"
+        }
+      ],
+      "clauses": [
+        "Nobody wiped the stove."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Nobody wiped the stove.",
+          "top": "missed",
+          "score": 0.31,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      }
+    },
+    {
+      "id": "M5",
+      "type": "clear miss",
+      "category": "bathroom",
+      "note": "Drain was ignored completely.",
+      "expected": [
+        {
+          "area": "drain",
+          "outcome": "missed"
+        }
+      ],
+      "clauses": [
+        "Drain was ignored completely."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Drain was ignored completely.",
+          "top": "missed",
+          "score": 0.45,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "drain",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "drain",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "G1",
+      "type": "praise",
+      "category": "bathroom",
+      "note": "The toilet is sparkling clean now.",
+      "expected": [
+        {
+          "area": "toilet",
+          "outcome": "good"
+        }
+      ],
+      "clauses": [
+        "The toilet is sparkling clean now."
+      ],
+      "modelOnly": [
+        {
+          "clause": "The toilet is sparkling clean now.",
+          "top": "good",
+          "score": 0.83,
+          "decided": "good"
+        }
+      ],
+      "rules": [
+        {
+          "area": "toilet",
+          "outcome": "good",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "toilet",
+          "outcome": "good",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "G2",
+      "type": "praise",
+      "category": "kitchen",
+      "note": "Counter looks brand new.",
+      "expected": [
+        {
+          "area": "counter",
+          "outcome": "good"
+        }
+      ],
+      "clauses": [
+        "Counter looks brand new."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Counter looks brand new.",
+          "top": "good",
+          "score": 0.86,
+          "decided": "good"
+        }
+      ],
+      "rules": [
+        {
+          "area": "counter",
+          "outcome": "good",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "counter",
+          "outcome": "good",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "G3",
+      "type": "praise",
+      "category": "bathroom",
+      "note": "Great job overall, very happy.",
+      "expected": [],
+      "clauses": [
+        "Great job overall, very happy."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Great job overall, very happy.",
+          "top": "damage",
+          "score": 0.48,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "G4",
+      "type": "praise",
+      "category": "bathroom",
+      "note": "Shower glass is crystal clear.",
+      "expected": [
+        {
+          "area": "glass",
+          "outcome": "good"
+        }
+      ],
+      "clauses": [
+        "Shower glass is crystal clear."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Shower glass is crystal clear.",
+          "top": "good",
+          "score": 0.76,
+          "decided": "good"
+        }
+      ],
+      "rules": [],
+      "both": [
+        {
+          "area": "glass",
+          "outcome": "good",
+          "source": "AI from note"
+        }
+      ],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "P1",
+      "type": "partly / marks remain",
+      "category": "bathroom",
+      "note": "The taps still have white marks.",
+      "expected": [
+        {
+          "area": "taps",
+          "outcome": "remains"
+        }
+      ],
+      "clauses": [
+        "The taps still have white marks."
+      ],
+      "modelOnly": [
+        {
+          "clause": "The taps still have white marks.",
+          "top": "damage",
+          "score": 0.33,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "taps",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "hard_water",
+          "outcome": "remains",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "taps",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "hard_water",
+          "outcome": "remains",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 1,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 1,
+        "exact": false
+      }
+    },
+    {
+      "id": "P2",
+      "type": "partly / marks remain",
+      "category": "bathroom",
+      "note": "Only half of the wall tiles were scrubbed.",
+      "expected": [
+        {
+          "area": "wall_tiles",
+          "outcome": "partly"
+        }
+      ],
+      "clauses": [
+        "Only half of the wall tiles were scrubbed."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Only half of the wall tiles were scrubbed.",
+          "top": "partly",
+          "score": 0.55,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "wall_tiles",
+          "outcome": "partly",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "wall_tiles",
+          "outcome": "partly",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "P3",
+      "type": "partly / marks remain",
+      "category": "kitchen",
+      "note": "Oil stains are still on the tiles behind the stove.",
+      "expected": [
+        {
+          "area": "tiles",
+          "outcome": "remains"
+        }
+      ],
+      "clauses": [
+        "Oil stains are still on the tiles behind the stove."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Oil stains are still on the tiles behind the stove.",
+          "top": "remains",
+          "score": 0.35,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "stove",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "tiles",
+          "outcome": "remains",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "stove",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "tiles",
+          "outcome": "remains",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 1,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 1,
+        "exact": false
+      }
+    },
+    {
+      "id": "P4",
+      "type": "partly / marks remain",
+      "category": "bathroom",
+      "note": "The floor was done in a hurry, corners are still dirty.",
+      "expected": [
+        {
+          "area": "floor",
+          "outcome": "partly"
+        }
+      ],
+      "clauses": [
+        "The floor was done in a hurry, corners are still dirty."
+      ],
+      "modelOnly": [
+        {
+          "clause": "The floor was done in a hurry, corners are still dirty.",
+          "top": "remains",
+          "score": 0.3,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "floor",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "ceiling",
+          "outcome": "remains",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "floor",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "ceiling",
+          "outcome": "remains",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 2,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 2,
+        "exact": false
+      }
+    },
+    {
+      "id": "D1",
+      "type": "damage",
+      "category": "bathroom",
+      "note": "They scratched the chrome tap with a hard scrubber.",
+      "expected": [
+        {
+          "area": "taps",
+          "outcome": "damage"
+        }
+      ],
+      "clauses": [
+        "They scratched the chrome tap with a hard scrubber."
+      ],
+      "modelOnly": [
+        {
+          "clause": "They scratched the chrome tap with a hard scrubber.",
+          "top": "damage",
+          "score": 0.52,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "taps",
+          "outcome": "damage",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "taps",
+          "outcome": "damage",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "D2",
+      "type": "damage",
+      "category": "kitchen",
+      "note": "Acid cleaner left a dull patch on the counter.",
+      "expected": [
+        {
+          "area": "counter",
+          "outcome": "damage"
+        }
+      ],
+      "clauses": [
+        "Acid cleaner left a dull patch on the counter."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Acid cleaner left a dull patch on the counter.",
+          "top": "damage",
+          "score": 0.42,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "counter",
+          "outcome": "damage",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "counter",
+          "outcome": "damage",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "D3",
+      "type": "damage",
+      "category": "bathroom",
+      "note": "The mirror got cracked during cleaning.",
+      "expected": [
+        {
+          "area": "mirror",
+          "outcome": "damage"
+        }
+      ],
+      "clauses": [
+        "The mirror got cracked during cleaning."
+      ],
+      "modelOnly": [
+        {
+          "clause": "The mirror got cracked during cleaning.",
+          "top": "damage",
+          "score": 0.51,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "mirror",
+          "outcome": "damage",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "mirror",
+          "outcome": "damage",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "O1",
+      "type": "out of package",
+      "category": "bathroom",
+      "note": "He said the ceiling is not included in this package.",
+      "expected": [
+        {
+          "area": "ceiling",
+          "outcome": "not_in_package"
+        }
+      ],
+      "clauses": [
+        "He said the ceiling is not included in this package."
+      ],
+      "modelOnly": [
+        {
+          "clause": "He said the ceiling is not included in this package.",
+          "top": "not_in_package",
+          "score": 0.61,
+          "decided": "not_in_package"
+        }
+      ],
+      "rules": [
+        {
+          "area": "ceiling",
+          "outcome": "not_in_package",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "ceiling",
+          "outcome": "not_in_package",
+          "source": "note"
+        }
+      ],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "O2",
+      "type": "out of package",
+      "category": "kitchen",
+      "note": "Inside of the cabinets is extra, they told me.",
+      "expected": [
+        {
+          "area": "cabinets_in",
+          "outcome": "not_in_package"
+        }
+      ],
+      "clauses": [
+        "Inside of the cabinets is extra",
+        "they told me."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Inside of the cabinets is extra",
+          "top": "remains",
+          "score": 0.29,
+          "decided": null
+        },
+        {
+          "clause": "they told me.",
+          "top": "remains",
+          "score": 0.46,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "rules_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      }
+    },
+    {
+      "id": "O3",
+      "type": "out of package",
+      "category": "bathroom",
+      "note": "Window cleaning costs extra so they left it.",
+      "expected": [
+        {
+          "area": "window",
+          "outcome": "not_in_package"
+        }
+      ],
+      "clauses": [
+        "Window cleaning costs extra so they left it."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Window cleaning costs extra so they left it.",
+          "top": "remains",
+          "score": 0.42,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "modelOnly_correct": false,
+      "rules_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      }
+    },
+    {
+      "id": "X1",
+      "type": "mixed",
+      "category": "bathroom",
+      "note": "Floor was spotless but the taps still have white marks.",
+      "expected": [
+        {
+          "area": "floor",
+          "outcome": "good"
+        },
+        {
+          "area": "taps",
+          "outcome": "remains"
+        }
+      ],
+      "clauses": [
+        "Floor was spotless",
+        "the taps still have white marks."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Floor was spotless",
+          "top": "good",
+          "score": 0.96,
+          "decided": "good"
+        },
+        {
+          "clause": "the taps still have white marks.",
+          "top": "remains",
+          "score": 0.34,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "taps",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "hard_water",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "floor",
+          "outcome": "good",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "taps",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "hard_water",
+          "outcome": "remains",
+          "source": "note"
+        },
+        {
+          "area": "floor",
+          "outcome": "good",
+          "source": "note"
+        }
+      ],
+      "rules_score": {
+        "tp": 2,
+        "fn": 0,
+        "fp": 1,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 2,
+        "fn": 0,
+        "fp": 1,
+        "exact": false
+      }
+    },
+    {
+      "id": "X2",
+      "type": "mixed",
+      "category": "kitchen",
+      "note": "He did the counter nicely, though the sink was not touched.",
+      "expected": [
+        {
+          "area": "counter",
+          "outcome": "good"
+        },
+        {
+          "area": "sink",
+          "outcome": "missed"
+        }
+      ],
+      "clauses": [
+        "He did the counter nicely,",
+        "the sink was not touched."
+      ],
+      "modelOnly": [
+        {
+          "clause": "He did the counter nicely,",
+          "top": "good",
+          "score": 0.8,
+          "decided": "good"
+        },
+        {
+          "clause": "the sink was not touched.",
+          "top": "missed",
+          "score": 0.57,
+          "decided": null
+        }
+      ],
+      "rules": [
+        {
+          "area": "sink",
+          "outcome": "missed",
+          "source": "note"
+        }
+      ],
+      "both": [
+        {
+          "area": "sink",
+          "outcome": "missed",
+          "source": "note"
+        },
+        {
+          "area": "counter",
+          "outcome": "good",
+          "source": "AI from note"
+        }
+      ],
+      "rules_score": {
+        "tp": 1,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 2,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "X3",
+      "type": "mixed",
+      "category": "bathroom",
+      "note": "Toilet is clean. The mirror has streaks left on it.",
+      "expected": [
+        {
+          "area": "toilet",
+          "outcome": "good"
+        },
+        {
+          "area": "mirror",
+          "outcome": "remains"
+        }
+      ],
+      "clauses": [
+        "Toilet is clean.",
+        "The mirror has streaks left on it."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Toilet is clean.",
+          "top": "good",
+          "score": 0.9,
+          "decided": "good"
+        },
+        {
+          "clause": "The mirror has streaks left on it.",
+          "top": "remains",
+          "score": 0.34,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [
+        {
+          "area": "toilet",
+          "outcome": "good",
+          "source": "AI from note"
+        }
+      ],
+      "rules_score": {
+        "tp": 0,
+        "fn": 2,
+        "fp": 0,
+        "exact": false
+      },
+      "both_score": {
+        "tp": 1,
+        "fn": 1,
+        "fp": 0,
+        "exact": false
+      }
+    },
+    {
+      "id": "N1",
+      "type": "no need",
+      "category": "bathroom",
+      "note": "No need for another cleaning right now.",
+      "expected": [],
+      "clauses": [
+        "No need for another cleaning right now."
+      ],
+      "modelOnly": [
+        {
+          "clause": "No need for another cleaning right now.",
+          "top": "missed",
+          "score": 0.26,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "N2",
+      "type": "no need",
+      "category": "kitchen",
+      "note": "My house help will manage the kitchen from now.",
+      "expected": [],
+      "clauses": [
+        "My house help will manage the kitchen from now."
+      ],
+      "modelOnly": [
+        {
+          "clause": "My house help will manage the kitchen from now.",
+          "top": "damage",
+          "score": 0.48,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "V1",
+      "type": "vague",
+      "category": "bathroom",
+      "note": "It was okay I guess.",
+      "expected": [],
+      "clauses": [
+        "It was okay I guess."
+      ],
+      "modelOnly": [
+        {
+          "clause": "It was okay I guess.",
+          "top": "remains",
+          "score": 0.51,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "V2",
+      "type": "vague",
+      "category": "kitchen",
+      "note": "Could have been better.",
+      "expected": [],
+      "clauses": [
+        "Could have been better."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Could have been better.",
+          "top": "damage",
+          "score": 0.42,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    },
+    {
+      "id": "V3",
+      "type": "vague",
+      "category": "bathroom",
+      "note": "Aaj ka kaam theek tha.",
+      "expected": [],
+      "clauses": [
+        "Aaj ka kaam theek tha."
+      ],
+      "modelOnly": [
+        {
+          "clause": "Aaj ka kaam theek tha.",
+          "top": "remains",
+          "score": 0.54,
+          "decided": null
+        }
+      ],
+      "rules": [],
+      "both": [],
+      "modelOnly_correct": true,
+      "rules_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      },
+      "both_score": {
+        "tp": 0,
+        "fn": 0,
+        "fp": 0,
+        "exact": true
+      }
+    }
+  ]
+}
